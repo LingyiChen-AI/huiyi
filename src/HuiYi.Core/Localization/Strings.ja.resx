@@ -4970,4 +4970,193 @@ D:\Apps\HuiYi など、別の場所を選んでください。</value>
   <data name="逐字稿和纪要文字大小  {0:0}%" xml:space="preserve">
     <value>文字起こしと議事録の文字サイズ  {0:0}%</value>
   </data>
+  <data name="请在会议、同声传译和其他转录结束后重试。" xml:space="preserve">
+    <value>会議、同時通訳、または別の文字起こしが終わってからやり直してください。</value>
+  </data>
+  <data name="Qwen3-ASR 0.6B" xml:space="preserve">
+    <value>Qwen3-ASR 0.6B</value>
+  </data>
+  <data name="Qwen3-ASR 1.7B" xml:space="preserve">
+    <value>Qwen3-ASR 1.7B</value>
+  </data>
+  <data name="本机多语转录，实时只显示终稿 · 约 987 MB" xml:space="preserve">
+    <value>端末上の多言語文字起こし、リアルタイムでは確定字幕のみ · 約 987 MB</value>
+  </data>
+  <data name="本机多语转录，内存占用较高 · 约 2.4 GB" xml:space="preserve">
+    <value>端末上の多言語文字起こし、メモリ使用量が多め · 約 2.4 GB</value>
+  </data>
+  <data name="本机识别" xml:space="preserve">
+    <value>端末内認識</value>
+  </data>
+  <data name="OpenAI 兼容" xml:space="preserve">
+    <value>OpenAI 互換</value>
+  </data>
+  <data name="使用词库时，Soniox 也会收到适用于当前会议的词条。" xml:space="preserve">
+    <value>用語集が有効な場合、現在の会議に該当する用語も Soniox に送信します。</value>
+  </data>
+  <data name="请填写云识别的模型名称。" xml:space="preserve">
+    <value>クラウド認識のモデル名を入力してください。</value>
+  </data>
+  <data name="请输入有效的接口地址。" xml:space="preserve">
+    <value>有効な API ベース URL を入力してください。</value>
+  </data>
+  <data name="请填写此服务商的 API Key。" xml:space="preserve">
+    <value>このサービスの API キーを入力してください。</value>
+  </data>
+  <data name="API Key 已加密保存，留空则保持不变" xml:space="preserve">
+    <value>API キーは暗号化して保存済みです。空欄のままで変更しません。</value>
+  </data>
+  <data name="可留空自动检测，或填语言代码，例如 zh、en。" xml:space="preserve">
+    <value>自動検出するには空欄にするか、zh や en などの言語コードを入力してください。</value>
+  </data>
+  <data name="云识别暂不可用，已改用本机识别这一句。" xml:space="preserve">
+    <value>クラウド認識を利用できないため、この発話は端末内で認識しました。</value>
+  </data>
+  <data name="云识别暂不可用，且没有可用的本机模型。请检查设置或网络。" xml:space="preserve">
+    <value>クラウド認識を利用できず、端末内モデルも使えません。設定か接続を確認してください。</value>
+  </data>
+  <data name="开启词库时，ElevenLabs 会收到当前会议的相关词条，并加收 20% 的识别费用。" xml:space="preserve">
+    <value>用語集を有効にすると、この会議に関連する用語が ElevenLabs に送信され、文字起こし料金が 20% 加算されます。</value>
+  </data>
+  <data name="豆包语音" xml:space="preserve">
+    <value>豆包音声認識</value>
+  </data>
+  <data name="开启词库时，服务商也会收到当前会议的相关词条。" xml:space="preserve">
+    <value>用語集を有効にすると、この会議に関連する用語もサービスに送信されます。</value>
+  </data>
+  <data name="火山引擎不支持此语言代码。" xml:space="preserve">
+    <value>Volcengine はこの言語コードに対応していません。</value>
+  </data>
+  <data name="地域" xml:space="preserve">
+    <value>リージョン</value>
+  </data>
+  <data name="北京" xml:space="preserve">
+    <value>北京</value>
+  </data>
+  <data name="新加坡" xml:space="preserve">
+    <value>シンガポール</value>
+  </data>
+  <data name="业务空间 ID" xml:space="preserve">
+    <value>ワークスペース ID</value>
+  </data>
+  <data name="请填写有效的百炼业务空间 ID。" xml:space="preserve">
+    <value>有効な Model Studio のワークスペース ID を入力してください。</value>
+  </data>
+  <data name="云识别失败，请检查设置或网络。" xml:space="preserve"><value>クラウド認識に失敗しました。設定またはネットワークを確認してください。</value></data>
+  <data name="设置未保存，请重试" xml:space="preserve"><value>設定を保存できませんでした。もう一度お試しください</value></data>
+  <data name="已取消" xml:space="preserve"><value>キャンセルしました</value></data>
+  <data name="超时按单次请求计算，失败时最多再试一次。" xml:space="preserve"><value>タイムアウトはリクエストごとに適用され、失敗時は最大１回再試行します。</value></data>
+  <data name="本机" xml:space="preserve"><value>ローカル</value></data>
+  <data name="远程" xml:space="preserve"><value>リモート</value></data>
+  <data name="APP ID" xml:space="preserve"><value>APP ID</value></data>
+  <data name="Access Token / API Key" xml:space="preserve"><value>Access Token / API Key</value></data>
+  <data name="新版只填 API Key；旧版分别填 APP ID 和 Access Token。" xml:space="preserve"><value>新しい認証情報は API Key のみ、従来の認証情報は APP ID と Access Token を入力してください。</value></data>
+  <data name="正在保存…" xml:space="preserve"><value>保存中…</value></data>
+  <data name="可留空自动检测，或填语言代码；多语言模式填 multi。" xml:space="preserve">
+    <value>自動検出は空欄。言語コード、または多言語の場合は multi を入力します。</value>
+  </data>
+  <data name="可留空自动检测，或用逗号分隔多个语言代码，例如 zh,en。" xml:space="preserve">
+    <value>自動検出は空欄。複数の言語コードは zh,en のようにカンマで区切ります。</value>
+  </data>
+  <data name="支持词库的 Voxtral 模型会收到相关词条；其他模型只发送音频。" xml:space="preserve">
+    <value>用語集対応の Voxtral モデルには関連用語も送信します。それ以外には音声のみ送信します。</value>
+  </data>
+  <data name="会译按片段使用 Soniox 实时接口，请填写实时模型。" xml:space="preserve">
+    <value>HuiYi は音声断片を Soniox のリアルタイム API に送信します。リアルタイムモデルを入力してください。</value>
+  </data>
+  <data name="尚无可用模型" xml:space="preserve"><value>使用できるモデルがありません</value></data>
+  <data name="{0}（未就绪）" xml:space="preserve"><value>{0}（準備未完了）</value></data>
+  <data name="请在设置的模型库下载本机模型或配置远程服务。" xml:space="preserve"><value>設定のモデルライブラリでモデルをダウンロードするか、リモートサービスを設定してください。</value></data>
+  <data name="实时识别模型" xml:space="preserve"><value>リアルタイム認識モデル</value></data>
+  <data name="转录模型" xml:space="preserve"><value>文字起こしモデル</value></data>
+  <data name="配置远程识别服务" xml:space="preserve"><value>リモート認識サービスを設定</value></data>
+  <data name="这个远程服务和它的 API key 会一起删除。" xml:space="preserve"><value>このリモートサービスと API キーを削除します。</value></data>
+  <data name="使用远程识别？" xml:space="preserve"><value>リモート認識を使用しますか？</value></data>
+  <data name="音频和适用热词将发送至 {0}。模型：{1}。" xml:space="preserve"><value>音声と対象のキーワードを {0} に送信します。モデル：{1}。</value></data>
+  <data name="识别完成后可生成会议纪要" xml:space="preserve"><value>文字起こし後に議事録を生成できます</value></data>
+  <data name="重新转录" xml:space="preserve">
+    <value>再文字起こし</value>
+  </data>
+  <data name="发送音频进行云识别？" xml:space="preserve"><value>クラウド認識に音声を送信しますか？</value></data>
+  <data name="发送并识别" xml:space="preserve"><value>送信して認識</value></data>
+  <data name="重新转录录音" xml:space="preserve">
+    <value>録音を再文字起こし</value>
+  </data>
+  <data name="恢复旧稿" xml:space="preserve">
+    <value>前の文字起こしを復元</value>
+  </data>
+  <data name="改用本机重试" xml:space="preserve">
+    <value>この PC で再試行</value>
+  </data>
+  <data name="开始转录" xml:space="preserve">
+    <value>文字起こしを開始</value>
+  </data>
+  <data name="采用新稿" xml:space="preserve">
+    <value>新しい文字起こしを採用</value>
+  </data>
+  <data name="当前逐字稿" xml:space="preserve">
+    <value>現在の文字起こし</value>
+  </data>
+  <data name="新稿预览" xml:space="preserve">
+    <value>新しい文字起こしのプレビュー</value>
+  </data>
+  <data name="没有可读取的本机录音，无法重新转录。" xml:space="preserve">
+    <value>この PC に読み取れる録音がないため、文字起こしできません。</value>
+  </data>
+  <data name="新稿不会沿用旧译文、星标或发言人编号与姓名。混合录音无法恢复原来的音轨归属。" xml:space="preserve">
+    <value>以前の訳、スター、話者の番号と名前は引き継がれません。混合済みの録音から元のチャンネルは復元できません。</value>
+  </data>
+  <data name="云端 · {0} · {1}" xml:space="preserve">
+    <value>クラウド · {0} · {1}</value>
+  </data>
+  <data name="本机 · {0}。音频不会上传。" xml:space="preserve">
+    <value>この PC · {0}。音声はアップロードされません。</value>
+  </data>
+  <data name="云同步开启或正在同步：可以预览，不能采用或恢复。" xml:space="preserve">
+    <value>クラウド同期が有効か実行中です。プレビューのみ可能です。</value>
+  </data>
+  <data name="采用或恢复只修改本机。重新开启云同步时，其他设备的稿件可能与本机冲突。" xml:space="preserve">
+    <value>変更はこの PC にのみ保存されます。クラウド同期を再開すると他の端末の文字起こしと競合することがあります。</value>
+  </data>
+  <data name="录音和此服务支持的热词将发送到 {0}。识别模型：{1}。" xml:space="preserve">
+    <value>録音とサービスが対応する単語ヒントを {0} に送信します。モデル：{1}。</value>
+  </data>
+  <data name="正在转录录音…" xml:space="preserve">
+    <value>録音を文字起こし中…</value>
+  </data>
+  <data name="请核对新稿。采用前不会改变当前逐字稿。" xml:space="preserve">
+    <value>新しい文字起こしを確認してください。採用するまで現在の内容は変わりません。</value>
+  </data>
+  <data name="已取消转录，原稿未更改。" xml:space="preserve">
+    <value>文字起こしを中止しました。現在の内容は変わっていません。</value>
+  </data>
+  <data name="无法识别这份录音，原稿未更改。" xml:space="preserve">
+    <value>録音を文字起こしできませんでした。現在の内容は変わっていません。</value>
+  </data>
+  <data name="恢复上一次保留的逐字稿及对应发言人信息？当前逐字稿将被替换。" xml:space="preserve">
+    <value>保存した文字起こしと話者情報を復元しますか？現在の文字起こしは置き換わります。</value>
+  </data>
+  <data name="用新稿替换这场会议的逐字稿？旧稿会保留，纪要不会自动重整。" xml:space="preserve">
+    <value>この会議の文字起こしを置き換えますか？現在の内容は保存されます。議事録は自動で再作成されません。</value>
+  </data>
+  <data name="这场会议的逐字稿已变化，请重新打开后再试。" xml:space="preserve">
+    <value>会議の文字起こしが変わりました。このウィンドウを開き直してください。</value>
+  </data>
+  <data name="未能保存逐字稿，当前稿件未更改。请重试。" xml:space="preserve">
+    <value>文字起こしを保存できませんでした。現在の内容は変わっていません。もう一度お試しください。</value>
+  </data>
+  <data name="本机录音已更换或移除，请重新打开后再试。" xml:space="preserve">
+    <value>録音が置き換えられたか削除されました。このウィンドウを開き直してください。</value>
+  </data>
+  <data name="这份纪要基于旧逐字稿。可使用当前逐字稿重新整理。" xml:space="preserve">
+    <value>この議事録は以前の文字起こしに基づいています。現在の内容で作り直せます。</value>
+  </data>
+  <data name="识别模型" xml:space="preserve"><value>認識モデル</value></data>
+  <data name="请选择一个已就绪的识别模型。" xml:space="preserve"><value>使用できる認識モデルを選んでください。</value></data>
+  <data name="本场会议每段本机识别完成的语音及服务支持的热词将发送至 {0}。模型：{1}。取消则仅使用本机实时识别。" xml:space="preserve">
+    <value>この会議で端末が認識した音声区間とサービスが対応する用語を {0} に送信します。モデル: {1}。キャンセルすると端末でのリアルタイム認識のみを使用します。</value>
+  </data>
+  <data name="启用本场云端精修？" xml:space="preserve"><value>今回の会議でクラウド補正を有効にしますか？</value></data>
+  <data name="允许精修" xml:space="preserve"><value>補正を許可</value></data>
+  <data name="确认后使用 {0} 精修本场会议。" xml:space="preserve"><value>確認後、{0} で今回の会議を補正します。</value></data>
 </root>

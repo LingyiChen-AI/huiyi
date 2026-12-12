@@ -5020,4 +5020,82 @@
   <data name="面对面翻译" xml:space="preserve">
     <value>面对面翻译</value>
   </data>
+  <data name="已移动 {0} 场会议" xml:space="preserve">
+    <value>已移动 {0} 场会议</value>
+  </data>
+  <data name="已归档 {0} 场会议" xml:space="preserve">
+    <value>已归档 {0} 场会议</value>
+  </data>
+  <data name="已恢复 {0} 场会议" xml:space="preserve">
+    <value>已恢复 {0} 场会议</value>
+  </data>
+  <data name="另存录音…" xml:space="preserve">
+    <value>另存录音…</value>
+  </data>
+  <data name="本地录音已不存在。" xml:space="preserve">
+    <value>本地录音已不存在。</value>
+  </data>
+  <data name="无法另存录音" xml:space="preserve">
+    <value>无法另存录音</value>
+  </data>
+  <data name="请保留录音的 {0} 扩展名。" xml:space="preserve">
+    <value>请保留录音的 {0} 扩展名。</value>
+  </data>
+  <data name="请选择会议目录之外的保存位置。" xml:space="preserve">
+    <value>请选择会议目录之外的保存位置。</value>
+  </data>
+  <data name="请检查保存位置是否可写，以及磁盘空间是否充足。" xml:space="preserve">
+    <value>请检查保存位置是否可写，以及磁盘空间是否充足。</value>
+  </data>
+  <data name="另存录音并删除会议" xml:space="preserve">
+    <value>另存录音并删除会议</value>
+  </data>
+  <data name="连录音一起删除" xml:space="preserve">
+    <value>连录音一起删除</value>
+  </data>
+  <data name="逐字稿和纪要会被删除。这场会议有 {0} 个本地录音文件，可以先另存，或连同会议一起删除。" xml:space="preserve">
+    <value>逐字稿和纪要会被删除。这场会议有 {0} 个本地录音文件，可以先另存，或连同会议一起删除。</value>
+  </data>
+  <data name="本地录音已变化，请重新确认删除。" xml:space="preserve">
+    <value>本地录音已变化，请重新确认删除。</value>
+  </data>
+  <data name="另存录音（{0}/{1}）" xml:space="preserve">
+    <value>另存录音（{0}/{1}）</value>
+  </data>
+  <data name="请为每份录音选择不同的文件，并保存到会议目录之外。" xml:space="preserve">
+    <value>请为每份录音选择不同的文件，并保存到会议目录之外。</value>
+  </data>
+  <data name="未删除会议或本地录音。请检查保存位置是否可写，以及磁盘空间是否充足。" xml:space="preserve">
+    <value>未删除会议或本地录音。请检查保存位置是否可写，以及磁盘空间是否充足。</value>
+  </data>
+  <data name="改名" xml:space="preserve">
+    <value>改名</value>
+  </data>
+  <data name="声纹改名" xml:space="preserve">
+    <value>声纹改名</value>
+  </data>
+  <data name="请输入声纹名称。" xml:space="preserve">
+    <value>请输入声纹名称。</value>
+  </data>
+  <data name="此声纹已不存在，请返回声纹库。" xml:space="preserve">
+    <value>此声纹已不存在，请返回声纹库。</value>
+  </data>
+  <data name="新会议识别此声纹时使用新名称，历史会议不变。" xml:space="preserve">
+    <value>新会议识别此声纹时使用新名称，历史会议不变。</value>
+  </data>
+  <data name="已有同名声纹，合并为一人？" xml:space="preserve">
+    <value>已有同名声纹，合并为一人？</value>
+  </data>
+  <data name="自动切换免费源。选 AI 后，实时字幕、整句和同传回说都优先用该模型。" xml:space="preserve">
+    <value>自动切换免费源。选 AI 后，实时字幕、整句和同传回说都优先用该模型。</value>
+  </data>
+  <data name="所选 AI 服务已删除，翻译源已切换为自动。" xml:space="preserve">
+    <value>所选 AI 服务已删除，翻译源已切换为自动。</value>
+  </data>
+  <data name="删除后，翻译源将切换为自动。" xml:space="preserve">
+    <value>删除后，翻译源将切换为自动。</value>
+  </data>
+  <data name="录制中的会议无法选择" xml:space="preserve">
+    <value>录制中的会议无法选择</value>
+  </data>
 </root>

@@ -1,0 +1,26 @@
+{
+  "tag_name": "v0.6.25",
+  "html_url": "https://github.com/LingyiChen-AI/huiyi/releases/tag/v0.6.25",
+  "draft": false,
+  "prerelease": false,
+  "body": "## 安卓版面对面翻译界面全新升级，支持 180° 双屏切换 🗣️✨\n\n- 🎨 **全新重设计安卓「面对面翻译」页面。** 顶部升级为三段对称语言切换卡（弹窗单选对方语言）并新增一键「清空对话」；对话气泡升级为带语向角标、分隔线与圆形重播按钮的非对称圆角卡片；底部改用 28dp 圆角白色上浮操作台与双圆形渐变光晕麦克风按钮（按住附带柔和呼吸光环与压感缩放，遵循系统“减弱动画”设置）。\n- 🔄 **新增「面对面分屏」一键切换。** 点击右上角「分屏」按钮即可在**对话卡片流**与**180° 上下对向双屏**之间自由切换（自动记住偏好且共用同一份对话记录）：把手机平放桌面，上半屏倒置以大字号朝向对方，下半屏正向朝向自己，两人各看各的、各按各的，无需反复递手机。\n\n## 下载\n\n- **HuiYi-Setup.exe**：Windows 安装包，可以选安装位置，之后会自动更新\n- **HuiYi.App-win-Portable.zip**：Windows 免安装版，解压即用，也会自动更新\n- **HuiYi-mac-arm64.dmg**：Mac 版（Apple 芯片，macOS 14.2+），之后会自动更新\n- **HuiYi-mac-x64.dmg**：Mac 版（Intel 芯片，macOS 14.2+），之后会自动更新\n- **HuiYi-Android-arm64.apk**：安卓手机安装包（Android 8.0+，主流 arm64 机型）\n- **HuiYi-Android-x64.apk**：安卓 x86_64 模拟器 / 设备安装包\n\n---\n\n## 完整改动\n\n<details>\n<summary>查看全部提交</summary>\n\n* chore: 发布 0.6.25 ([b691577](https://github.com/LingyiChen-AI/huiyi/commit/b691577477e5d86e7ebe038d4e44988ca2dce06d))\n* feat: 重设计安卓面对面翻译界面并支持双屏切换 ([bd35f28](https://github.com/LingyiChen-AI/huiyi/commit/bd35f280756463f75003c04236e46b6e5c501fd1))\n\n</details>\n\n完整对比：https://github.com/LingyiChen-AI/huiyi/compare/v0.6.24...v0.6.25\r\n",
+  "mirrors": [
+    "https://hk.gh-proxy.org/",
+    "https://gh-proxy.com/",
+    "https://ghfast.top/"
+  ],
+  "assets": [
+    {
+      "name": "HuiYi-Android-arm64.apk",
+      "browser_download_url": "https://github.com/LingyiChen-AI/huiyi/releases/download/v0.6.25/HuiYi-Android-arm64.apk",
+      "size": 27137943,
+      "sha256": "1972e61697b4a5b0c96ee02ccb3fc653d277c5d3fbb01a58dc0147ffec7eaa51"
+    },
+    {
+      "name": "HuiYi-Android-x64.apk",
+      "browser_download_url": "https://github.com/LingyiChen-AI/huiyi/releases/download/v0.6.25/HuiYi-Android-x64.apk",
+      "size": 28669592,
+      "sha256": "9781256c6801562c7269be2959e2f307ec0975eaba5ade6c8f18569707437172"
+    }
+  ]
+}

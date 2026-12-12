@@ -4,6 +4,7 @@ using Android.OS;
 using HuiYi.App.Platform;
 using HuiYi.Audio;
 using HuiYi.Localization;
+using HuiYi.Speak;
 using HuiYi.Speech;
 using HuiYi.Sync;
 
@@ -32,6 +33,9 @@ public sealed class AndroidAppModel
     public AndroidUpdater Updates { get; }
     public MeetingController? Meeting { get; private set; }
     public ISpeechRecognizer? Recognizer { get; private set; }
+    /// 面对面翻译: hold, speak, and the translation is said out loud (SpeakEngine on the phone speaker).
+    public SpeakEngine? Speak { get; private set; }
+    private AndroidSpeakPlatform? speakPlatform;
 
     public IReadOnlyList<NoteTemplate> Templates => NoteTemplates.All(MyTemplates);
 
@@ -61,6 +65,10 @@ public sealed class AndroidAppModel
     public event Action<MeetingEndWatch.Pending?>? EndPending;
     public event Action? NotesChanged;
     public event Action<string>? Toast;
+    /// The face-to-face engine's state changed (listening, translating, speaking, idle).
+    public event Action? SpeakChanged;
+    /// A face-to-face turn: what was said and in which language, and what was spoken.
+    public event Action<string, string, string, string>? Spoke;
     public event Action<bool>? MicSilencedChanged;
 
     private readonly Handler mainHandler = new(Looper.MainLooper!);
@@ -324,11 +332,18 @@ public sealed class AndroidAppModel
                     relabelled + split,
                     split > 0 ? $"（其中 {split} 句拆成了两个人）" : "")));
 
+            speakPlatform ??= new AndroidSpeakPlatform(Android.App.Application.Context);
+            var speak = new SpeakEngine(Settings, rec, Translator, () => meeting.TheirLanguage, SystemLanguages, Ai, speakPlatform);
+            speak.StateChanged += () => Ui(() => SpeakChanged?.Invoke());
+            speak.Problem += m => Ui(() => Toast?.Invoke(m));
+            speak.Spoke += (src, sl, dst, dl) => Ui(() => Spoke?.Invoke(src, sl, dst, dl));
+
             lock (engineGate)
             {
                 Recognizer = rec;
                 listenEngine = listen;
                 Meeting = meeting;
+                Speak = speak;
             }
             Log.Debug(useRemote
                 ? $"app: remote recognizer ({Settings.RemoteAsr.Provider}/{Settings.RemoteAsr.Protocol}) ready in {watch.ElapsedMilliseconds} ms"
@@ -431,6 +446,7 @@ public sealed class AndroidAppModel
             printsFailed = false;
             listenEngine = null;
             Meeting = null;
+            Speak = null;
             loading = null;
         }
         try { listen?.Dispose(); } catch { }
@@ -1001,7 +1017,8 @@ public sealed class AndroidAppModel
         ListenEngine? listen;
         lock (engineGate)
         {
-            if (IsListening || IsBackgroundServiceBusy() || Meeting?.IsRedoing == true || Notes.IsBusy || isLoading || startingCount > 0)
+            if (IsListening || IsBackgroundServiceBusy() || Meeting?.IsRedoing == true || Notes.IsBusy || isLoading || startingCount > 0
+                || Speak is { Status: not SpeakEngine.State.Idle })
                 return;
             if (Recognizer == null && voiceprints == null && listenEngine == null && Meeting == null && loading == null)
                 return;
@@ -1015,6 +1032,7 @@ public sealed class AndroidAppModel
             printsFailed = false;
             listenEngine = null;
             Meeting = null;
+            Speak = null;
             loading = null;
         }
 

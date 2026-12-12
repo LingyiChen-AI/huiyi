@@ -4970,6 +4970,56 @@
   <data name="逐字稿和纪要文字大小  {0:0}%" xml:space="preserve">
     <value>逐字稿和纪要文字大小  {0:0}%</value>
   </data>
+  <data name="会议正在记录：结束会议后再用面对面翻译" xml:space="preserve">
+    <value>会议正在记录：结束会议后再用面对面翻译</value>
+  </data>
+  <data name="会译没有使用麦克风的权限：请在系统设置里允许会译使用麦克风" xml:space="preserve">
+    <value>会译没有使用麦克风的权限：请在系统设置里允许会译使用麦克风</value>
+  </data>
+  <data name="对方：{0}" xml:space="preserve">
+    <value>对方：{0}</value>
+  </data>
+  <data name="当前识别模型听不懂{0}：对方说话前，在「设置 › 语音识别模型」里换成 Whisper" xml:space="preserve">
+    <value>当前识别模型听不懂{0}：对方说话前，在「设置 › 语音识别模型」里换成 Whisper</value>
+  </data>
+  <data name="我说" xml:space="preserve">
+    <value>我说</value>
+  </data>
+  <data name="我：{0}" xml:space="preserve">
+    <value>我：{0}</value>
+  </data>
+  <data name="手机里没有{0}语音，这句没有播报：在系统设置的「文字转语音」里安装这种语言的语音数据" xml:space="preserve">
+    <value>手机里没有{0}语音，这句没有播报：在系统设置的「文字转语音」里安装这种语言的语音数据</value>
+  </data>
+  <data name="按住下面的按钮说话，松开后会译把译文用手机外放说出来。轮到对方时，把手机递过去，让对方按住右边的按钮说。&#xA;&#xA;点一下对话气泡可以再播一遍。" xml:space="preserve">
+    <value>按住下面的按钮说话，松开后会译把译文用手机外放说出来。轮到对方时，把手机递过去，让对方按住右边的按钮说。
+
+点一下对话气泡可以再播一遍。</value>
+  </data>
+  <data name="按住说{0}" xml:space="preserve">
+    <value>按住说{0}</value>
+  </data>
+  <data name="按住说话，松开后手机把译文说出来" xml:space="preserve">
+    <value>按住说话，松开后手机把译文说出来</value>
+  </data>
+  <data name="正在准备…" xml:space="preserve">
+    <value>正在准备…</value>
+  </data>
+  <data name="正在加载识别模型…" xml:space="preserve">
+    <value>正在加载识别模型…</value>
+  </data>
+  <data name="正在听你说…松开就翻译" xml:space="preserve">
+    <value>正在听你说…松开就翻译</value>
+  </data>
+  <data name="正在听对方说…松开就翻译" xml:space="preserve">
+    <value>正在听对方说…松开就翻译</value>
+  </data>
+  <data name="正在播报译文…" xml:space="preserve">
+    <value>正在播报译文…</value>
+  </data>
+  <data name="面对面翻译" xml:space="preserve">
+    <value>面对面翻译</value>
+  </data>
   <data name="已移动 {0} 场会议" xml:space="preserve">
     <value>已移动 {0} 场会议</value>
   </data>

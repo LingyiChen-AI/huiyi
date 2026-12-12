@@ -4970,6 +4970,56 @@ D:\Apps\HuiYi など、別の場所を選んでください。</value>
   <data name="逐字稿和纪要文字大小  {0:0}%" xml:space="preserve">
     <value>文字起こしと議事録の文字サイズ  {0:0}%</value>
   </data>
+  <data name="会议正在记录：结束会议后再用面对面翻译" xml:space="preserve">
+    <value>会議を記録中です。対面翻訳は会議を終了してから使えます。</value>
+  </data>
+  <data name="会译没有使用麦克风的权限：请在系统设置里允许会译使用麦克风" xml:space="preserve">
+    <value>HuiYi にマイクの使用が許可されていません。システム設定で許可してください。</value>
+  </data>
+  <data name="对方：{0}" xml:space="preserve">
+    <value>相手：{0}</value>
+  </data>
+  <data name="当前识别模型听不懂{0}：对方说话前，在「设置 › 语音识别模型」里换成 Whisper" xml:space="preserve">
+    <value>現在の認識モデルは{0}を認識できません。相手が話す前に「設定 › 音声認識モデル」で Whisper に切り替えてください。</value>
+  </data>
+  <data name="我说" xml:space="preserve">
+    <value>自分</value>
+  </data>
+  <data name="我：{0}" xml:space="preserve">
+    <value>自分：{0}</value>
+  </data>
+  <data name="手机里没有{0}语音，这句没有播报：在系统设置的「文字转语音」里安装这种语言的语音数据" xml:space="preserve">
+    <value>この端末に{0}の音声がないため、読み上げませんでした。システム設定の「テキスト読み上げ」でこの言語の音声データをインストールしてください。</value>
+  </data>
+  <data name="按住下面的按钮说话，松开后会译把译文用手机外放说出来。轮到对方时，把手机递过去，让对方按住右边的按钮说。&#xA;&#xA;点一下对话气泡可以再播一遍。" xml:space="preserve">
+    <value>下のボタンを押したまま話してください。離すと HuiYi が訳文をスピーカーで読み上げます。相手の番になったら端末を渡し、右のボタンを押したまま話してもらいます。
+
+吹き出しをタップするともう一度再生できます。</value>
+  </data>
+  <data name="按住说{0}" xml:space="preserve">
+    <value>押したまま{0}で話す</value>
+  </data>
+  <data name="按住说话，松开后手机把译文说出来" xml:space="preserve">
+    <value>押したまま話し、離すと訳文を読み上げます</value>
+  </data>
+  <data name="正在准备…" xml:space="preserve">
+    <value>準備中…</value>
+  </data>
+  <data name="正在加载识别模型…" xml:space="preserve">
+    <value>認識モデルを読み込み中…</value>
+  </data>
+  <data name="正在听你说…松开就翻译" xml:space="preserve">
+    <value>あなたの話を聞いています…離すと翻訳します</value>
+  </data>
+  <data name="正在听对方说…松开就翻译" xml:space="preserve">
+    <value>相手の話を聞いています…離すと翻訳します</value>
+  </data>
+  <data name="正在播报译文…" xml:space="preserve">
+    <value>訳文を読み上げ中…</value>
+  </data>
+  <data name="面对面翻译" xml:space="preserve">
+    <value>対面翻訳</value>
+  </data>
   <data name="已移动 {0} 场会议" xml:space="preserve">
     <value>{0} 件の会議を移動しました</value>
   </data>

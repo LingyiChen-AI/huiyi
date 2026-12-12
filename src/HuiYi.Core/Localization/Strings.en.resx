@@ -5045,4 +5045,7 @@ Bob: I will handle integration testing</value>
   <data name="删除后，翻译源将切换为自动。" xml:space="preserve">
     <value>The translation source will switch to Auto.</value>
   </data>
+  <data name="录制中的会议无法选择" xml:space="preserve">
+    <value>A live meeting cannot be selected</value>
+  </data>
 </root>

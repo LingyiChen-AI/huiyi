@@ -49,10 +49,13 @@ public partial class SettingsWindow
         var on = CliOnPath;
         UiText.Set(CliState, "Text", () => on ? L.T("已添加到 PATH") : L.T("未添加到 PATH"));
         UiText.Set(CliBtn, "Content", () => on ? L.T("从 PATH 移除") : L.T("添加到 PATH"));
-        UiText.Set(CliHelp, "Text",
-            () => L.T("在终端或脚本里用 huiyi 命令管理会议，输入 huiyi help 查看用法。重新打开终端后生效。"));
+        UiText.Set(CliHelp, "Text", CliHelpText);
         CliBtn.IsEnabled = true;
     }
+
+    /// The help line under the button, in the current language.
+    private static string CliHelpText() =>
+        L.T("在终端或脚本里用 huiyi 命令管理会议，输入 huiyi help 查看用法。重新打开终端后生效。");
 
     private void Cli_Click(object sender, RoutedEventArgs e)
     {

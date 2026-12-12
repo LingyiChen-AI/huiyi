@@ -54,7 +54,8 @@ public sealed class CliInstallTests : IDisposable
     public void AdminScriptQuotesPathsWithSpacesAndQuotes()
     {
         var shell = CliInstall.LinkCommand("/Applications/My \"App\".app/it's/huiyi-cli", "/usr/local/bin/huiyi");
-        Assert.Equal("mkdir -p '/usr/local/bin' && ln -sfn '/Applications/My \"App\".app/it'\\''s/huiyi-cli' '/usr/local/bin/huiyi'", shell);
+        Assert.Equal("mkdir -p '/usr/local/bin' && "
+            + "ln -sfn '/Applications/My \"App\".app/it'\\''s/huiyi-cli' '/usr/local/bin/huiyi'", shell);
         var script = CliInstall.AdminScript(shell);
         Assert.StartsWith("do shell script \"mkdir -p '/usr/local/bin'", script);
         Assert.Contains("My \\\"App\\\".app", script);

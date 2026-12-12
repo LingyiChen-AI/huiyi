@@ -15,17 +15,21 @@ $ huiyi help
 $ huiyi list --help
 ```
 
+Windows PowerShell 5.1 里中文显示成乱码时，先运行 `[Console]::OutputEncoding=[Text.Encoding]::UTF8`（PowerShell 7 不需要）。
+
 ## 两类命令
 
 **直接读**：`list` `show` `transcript` `notes` `search` `todos` `groups` `templates` `export` `audio`。直接读数据文件夹，会译没开也能用，也不会改任何东西（`export` 只写你用 `-o` 指定的文件）。
 
-**交给 App**：`status` `start` `stop` `follow` `notes generate` `ask` `translate` `import` `transcribe` `rename` `move` `archive` `restore` `delete` `todo` `group`。这些要用到识别、翻译、AI，或者要改数据，所以由会译 App 来做；**只有 App 写数据**，命令行从不自己改文件。App 没开时，除 `status` 外会自动在后台启动（不弹窗口）；`status` 只回答"现在有没有在跑"，不会把它拉起来。
+**交给 App**：`status` `start` `stop` `follow` `notes generate` `ask` `translate` `import` `transcribe` `rename` `move` `archive` `restore` `delete` `todo` `group`。这些要用到识别、翻译、AI，或者要改数据，所以由会译 App 来做；**只有 App 写数据**，命令行从不自己改文件。App 没开时会自动在后台启动（不弹窗口），`status`、`stop`、`follow` 除外：`status` 只回答"现在有没有在跑"，`stop` 和 `follow` 只对正在进行的会有意义，这三个都不会把 App 拉起来。
+
+同一台电脑上、以你的用户身份运行的程序都能通过 `huiyi` 让会译开始录音、调用 AI、删除会议，这是有意的设计（脚本和 AI 助手就是这样用它的）；别的用户连不上。
 
 ## 会议 id 怎么写
 
 - 完整 id，例如 `20261212-140000`
 - 唯一的前缀，例如 `20261212-14`（匹配到多场会报错，换长一点的）
-- `latest`：最近一场
+- `latest`：最近一场（按开始时间，可能是已归档的会）
 - `live`：正在进行的这场
 
 ## 命令
@@ -109,7 +113,7 @@ $ huiyi todos
 …
 
 $ huiyi export latest --format md -o ~/Desktop/weekly.md
-~/Desktop/weekly.md
+/Users/me/Desktop/weekly.md
 
 $ huiyi translate "你好，今天的会议几点开始？" --to en
 Hello, what time does today's meeting start?
@@ -264,7 +268,7 @@ $ huiyi stop
 }
 ```
 
-`follow --json`，每行一句（`final` 为 `true` 表示这句的翻译已经好了或不需要翻译）：
+`follow --json`，每行一句。同一句可能来好几次（识别修正、翻译到了），按 `id` 覆盖即可；`final` 为 `true` 表示这句基本不会再变：翻译已经好了、不需要翻译、App 里关了翻译，或者会议已经结束（结束时还在等翻译的句子会以 `final: true` 再发一次）。不加 `--json` 时只打印 `final` 的句子：
 
 ```json
 {"id":"bb398c825a6a","t":0.07,"speaker":"发言人","src":"今天的会议讨论了发布计划。","final":false}
@@ -322,6 +326,6 @@ $ huiyi stop
 
 ## 数据目录
 
-默认读写会译自己的数据文件夹（Windows 是 `%APPDATA%\HuiYi`，Mac 是 `~/Library/Application Support/HuiYi`）。要指向别处，用 `--data DIR` 或环境变量 `HUIYI_DATA`；两者都给时 `--data` 优先。
+默认读写会译自己的数据文件夹（Windows 是 `%APPDATA%\HuiYi`，Mac 是 `~/Library/Application Support/HuiYi`）。要指向别处，用 `--data DIR` 或环境变量 `HUIYI_DATA`；两者都给时 `--data` 优先。数据文件夹不存在时，`list`、`search`、`todos`、`groups` 输出为空并在 stderr 提示一行，退出码仍是 0。
 
 自动启动 App 时，默认找已安装的会译；找不到就设环境变量 `HUIYI_APP` 指向它（`.app`、`.dll` 或可执行文件）。

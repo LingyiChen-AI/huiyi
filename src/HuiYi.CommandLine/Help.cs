@@ -20,7 +20,7 @@ internal static class Help
           export ID --format md|docx|txt|srt|vtt|json -o PATH
           audio ID
 
-        Through the app (started in the background when it is not running):
+        Through the app (started in the background when it is not running, except by status, stop and follow):
           status
           start [--resume ID] | stop
           follow [--from-start]

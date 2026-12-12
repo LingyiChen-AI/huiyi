@@ -23,6 +23,9 @@ internal sealed partial class CliRun(CliParsed p, string roaming, string? dataGi
     /// Runs one of the commands that read the data folder.
     public int RunRead()
     {
+        // An empty listing would look like "no meetings": say why it is empty (a mistyped --data, a fresh install).
+        if (p.Command is "list" or "search" or "todos" or "groups" && !Directory.Exists(roaming))
+            Console.Error.WriteLine($"huiyi: no HuiYi data at {roaming}; open HuiYi once or pass --data");
         switch (p.Command)
         {
             case "list": return List();

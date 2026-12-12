@@ -5045,4 +5045,7 @@
   <data name="删除后，翻译源将切换为自动。" xml:space="preserve">
     <value>刪除後，翻譯來源將切換為自動。</value>
   </data>
+  <data name="录制中的会议无法选择" xml:space="preserve">
+    <value>錄製中的會議無法選擇</value>
+  </data>
 </root>

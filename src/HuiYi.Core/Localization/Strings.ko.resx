@@ -5045,4 +5045,7 @@ D:\Apps\HuiYi 등 다른 위치를 선택하세요.</value>
   <data name="删除后，翻译源将切换为自动。" xml:space="preserve">
     <value>삭제하면 번역 소스가 자동으로 전환됩니다.</value>
   </data>
+  <data name="录制中的会议无法选择" xml:space="preserve">
+    <value>녹음 중인 회의는 선택할 수 없습니다</value>
+  </data>
 </root>

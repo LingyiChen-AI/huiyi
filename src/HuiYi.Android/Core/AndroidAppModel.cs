@@ -85,7 +85,11 @@ public sealed class AndroidAppModel
         Ai = new AiClient { Provider = Settings.ActiveProvider };
         Ai.Refresh();
 
-        Translator = new TranslationService(Ai);
+        TranslationSourceWasRemoved = Settings.ResetMissingTranslationService();
+        if (TranslationSourceWasRemoved) Settings.Save();
+        translationAi = Ai.CreateSibling(Settings.SelectedTranslationProvider);
+        translationAiProviderId = Settings.SelectedTranslationProvider()?.Id;
+        Translator = new TranslationService(Ai, translationAi);
         MyTemplates = NoteTemplates.LoadMine();
         Glossary = new Glossary();
         Voices = new VoiceLibrary();
@@ -932,8 +936,26 @@ public sealed class AndroidAppModel
         });
     }
 
-    public void SaveSettings()
+    /// The AI service picked as the translation source was deleted, so the source fell back to auto:
+    /// settings shows a one-line note until the user picks a source again.
+    internal bool TranslationSourceWasRemoved { get; set; }
+
+    /// The client for the AI service picked as the translation source (`ai:<id>`). It shares the
+    /// default client's request gate, so the two never exceed the platform's rate together.
+    private readonly AiClient translationAi;
+    private string? translationAiProviderId;
+
+    /// `editedProviderId`: the AI service whose address, model or key was just edited. When it is the
+    /// one picked for translation its client starts over, as it does when the pick itself changes.
+    public void SaveSettings(string? editedProviderId = null)
     {
+        TranslationSourceWasRemoved |= Settings.ResetMissingTranslationService();
+        var id = Settings.SelectedTranslationProvider()?.Id;
+        if (id != translationAiProviderId || (id != null && editedProviderId == id))
+        {
+            translationAiProviderId = id;
+            translationAi.Refresh();
+        }
         Models.PreferChinaMirror = Settings.ChinaMirror;
         Settings.Save();
         Ui(() => StateChanged?.Invoke());

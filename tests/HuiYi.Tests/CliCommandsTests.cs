@@ -52,6 +52,23 @@ public sealed class CliCommandsTests : IDisposable
     }
 
     [Fact]
+    public async Task WritesAreOnDiskBeforeTheAnswer()
+    {
+        Assert.Equal("result", (await Last("rename", new { id = A, title = "新标题" })).Kind);
+        Assert.Equal("新标题", new CliQuery(app.Roaming).Meeting(A).Value?.DisplayTitle);
+    }
+
+    [Fact]
+    public async Task DeletingTheLiveMeetingSaysWhy()
+    {
+        await app.StartListening(null);
+        var m = await Last("delete", new { ids = new[] { "live" }, yes = true });
+        Assert.Equal("error", m.Kind);
+        Assert.Equal(1, m.Code);
+        Assert.Equal("the live meeting cannot be deleted", m.Text);
+    }
+
+    [Fact]
     public async Task AmbiguousIdListsCandidates()
     {
         var m = await Last("rename", new { id = "20261201", title = "x" });

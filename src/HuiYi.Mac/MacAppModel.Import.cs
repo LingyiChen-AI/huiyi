@@ -45,7 +45,7 @@ public sealed partial class MacAppModel
             ct.ThrowIfCancellationRequested();
             var id = await Task.Run(() => Store.Import(session));
             Log.Debug($"import: {session.Lines.Count} lines");
-            if (tempWav != null && File.Exists(tempWav) && !ct.IsCancellationRequested)
+            if (tempWav != null && File.Exists(tempWav))
             {
                 stage?.Invoke(ImportStage.SavingAudio);
                 await ArchiveImportedAudio(id, tempWav);

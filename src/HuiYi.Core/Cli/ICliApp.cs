@@ -48,6 +48,7 @@ public interface ICliApp
     /// Transcribes a file into a meeting that is not saved. `progress` goes from 0 to 1.
     Task<Session> Transcribe(string file, IProgress<double> progress, CancellationToken ct);
 
-    /// Deletes meetings the way the app's own delete does (letting go of players, deleting recordings). False on failure.
-    Task<bool> DeleteMeetings(IReadOnlyList<string> ids);
+    /// Deletes meetings the way the app's own delete does (letting go of players, deleting recordings). A refusal or failure
+    /// throws InvalidOperationException with an English message, which the tool prints.
+    Task DeleteMeetings(IReadOnlyList<string> ids);
 }

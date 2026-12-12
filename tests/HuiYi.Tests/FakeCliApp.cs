@@ -85,10 +85,11 @@ internal sealed class FakeCliApp : ICliApp, IDisposable
         });
     }
 
-    public Task<bool> DeleteMeetings(IReadOnlyList<string> ids)
+    public Task DeleteMeetings(IReadOnlyList<string> ids)
     {
+        if (ids.Any(id => id == Store.LiveId)) throw new InvalidOperationException("the live meeting cannot be deleted");
         foreach (var id in ids) Store.Delete(id);
-        return Task.FromResult(true);
+        return Task.CompletedTask;
     }
 
     public void Dispose()

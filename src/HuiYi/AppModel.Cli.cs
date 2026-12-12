@@ -61,17 +61,19 @@ public sealed partial class AppModel : ICliApp
     Task<Session> ICliApp.Transcribe(string file, IProgress<double> progress, CancellationToken ct) =>
         TranscribeFile(file, progress, ct);
 
-    Task<bool> ICliApp.DeleteMeetings(IReadOnlyList<string> ids)
+    Task ICliApp.DeleteMeetings(IReadOnlyList<string> ids)
     {
         try
         {
             DeleteSessions(ids);
-            return Task.FromResult(true);
+            return Task.CompletedTask;
         }
+        catch (InvalidOperationException) { throw; }
         catch (Exception e)
         {
+            // System messages may be localized or name private paths: the tool gets a fixed English one.
             Log.Debug($"cli: delete failed ({e.GetType().Name})");
-            return Task.FromResult(false);
+            throw new InvalidOperationException("could not delete the meeting(s)");
         }
     }
 
@@ -79,7 +81,7 @@ public sealed partial class AppModel : ICliApp
     /// The meeting being recorded is refused. Runs on the UI thread. Throws if a meeting is missing or can't be removed.
     public void DeleteSessions(IReadOnlyList<string> ids)
     {
-        if (ids.Any(id => id == Store.LiveId)) throw new InvalidOperationException("The live meeting cannot be deleted.");
+        if (ids.Any(id => id == Store.LiveId)) throw new InvalidOperationException("the live meeting cannot be deleted");
         MeetingsDeleting?.Invoke(ids);
         try
         {

@@ -21,13 +21,23 @@ public sealed class CliCommands(ICliApp app)
     /// How often `follow` checks whether recording stopped when no line comes.
     private static readonly TimeSpan FollowPoll = TimeSpan.FromMilliseconds(250);
 
+    /// The commands that change meetings or their organisation, after which the store is written out at once.
+    private static readonly HashSet<string> Writes =
+    [
+        "rename", "move", "archive", "restore", "delete", "todo", "group.create", "group.rename", "group.delete",
+        "import", "notes.generate",
+    ];
+
     /// Runs one request, sending its messages through `send` and ending with exactly one `result` or `error`.
     public async Task Run(CliRequest r, Func<CliMessage, Task> send, CancellationToken ct)
     {
         CliMessage end;
         try
         {
-            end = CliMessage.Result(await Dispatch(r.Command, new CliArgs(r.Args ?? []), send, ct));
+            var result = await Dispatch(r.Command, new CliArgs(r.Args ?? []), send, ct);
+            // The tool reads the data folder directly: what a command changed is on disk before it gets its answer.
+            if (Writes.Contains(r.Command)) await Ui(() => { app.Store.Flush(); return true; });
+            end = CliMessage.Result(result);
         }
         catch (CliFail f)
         {
@@ -387,7 +397,11 @@ public sealed class CliCommands(ICliApp app)
     {
         if (!a.Flag("yes")) throw CliFail.Usage("delete needs --yes");
         var ids = await Meetings(a);
-        if (!await app.Ui(() => app.DeleteMeetings(ids))) throw new CliFail(CliExit.Failed, "delete failed");
+        await app.Ui(async () =>
+        {
+            await app.DeleteMeetings(ids);
+            return true;
+        });
         return new { deleted = ids };
     }
 

@@ -1,3 +1,5 @@
+using System.IO.Pipes;
+using System.Text;
 using System.Text.Json;
 using HuiYi.Cli;
 
@@ -96,5 +98,41 @@ public sealed class CliServerTests : IAsyncLifetime
         Assert.False(follow.IsCompleted);
         await app.StopListening();
         Assert.Equal(0, await follow);
+    }
+    /// Sends raw bytes as the request (written alongside, since the server may answer before reading them all) and
+    /// returns the one message that comes back.
+    private async Task<CliMessage?> Raw(byte[] request)
+    {
+        await using var pipe = new NamedPipeClientStream(".", CliProtocol.ChannelName(app.Roaming), PipeDirection.InOut,
+            PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        await pipe.ConnectAsync(timeout.Token);
+        var writing = Task.Run(async () =>
+        {
+            try { await pipe.WriteAsync(request, timeout.Token); }
+            catch (IOException) { }
+        });
+        using var reader = new StreamReader(pipe, CliProtocol.Utf8, false, 4096, leaveOpen: true);
+        var line = await reader.ReadLineAsync(timeout.Token);
+        await writing;
+        return CliProtocol.ReadMessage(line);
+    }
+
+    [Fact]
+    public async Task GarbledRequestIsUsageError()
+    {
+        var m = await Raw(Encoding.UTF8.GetBytes("{not json\n"));
+        Assert.Equal("error", m?.Kind);
+        Assert.Equal(2, m?.Code);
+        Assert.Equal("bad request", m?.Text);
+    }
+
+    [Fact]
+    public async Task OversizedRequestIsRefused()
+    {
+        var huge = new byte[CliServer.MaxRequestBytes + 4096];
+        Array.Fill(huge, (byte)'a');
+        var m = await Raw(huge);
+        Assert.Equal(2, m?.Code);
+        Assert.Equal("request too large", m?.Text);
     }
 }

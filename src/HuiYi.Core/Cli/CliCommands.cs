@@ -168,6 +168,7 @@ public sealed class CliCommands(ICliApp app)
         var template = a.Str("template");
         var templateId = template == null ? null : Template(template);
         var noWait = a.Flag("noWait");
+        if (await Ui(() => app.Store.LinesOf(s.Id).Count == 0)) throw new CliFail(CliExit.Failed, NoTranscript);
         await Ui(() =>
         {
             if (templateId != null) app.Store.SetTemplate(s.Id, templateId);
@@ -188,15 +189,22 @@ public sealed class CliCommands(ICliApp app)
             await app.Notes.WaitIdleAsync(ct);
             return true;
         });
-        return await Ui(() => app.Notes.LastFailedId == id ? NotesReason(app.Notes.Status, app.Notes.LastError) : null);
+        return await Ui(() =>
+        {
+            if (app.Notes.LastFailedId != id) return null;
+            return app.Store.LinesOf(id).Count == 0 ? NoTranscript : NotesReason(app.Notes.Status);
+        });
     }
 
-    private static string NotesReason(NotesEngine.State state, string? error) => state switch
+    private const string NoTranscript = "meeting has no transcript yet";
+
+    /// Fixed English for each way notes fail: never the engine's LastError, which is localized and can quote the service.
+    private static string NotesReason(NotesEngine.State state) => state switch
     {
         NotesEngine.State.NoKey => "no AI service configured",
         NotesEngine.State.InvalidKey => "AI key rejected",
         NotesEngine.State.RateLimited => "rate limited",
-        _ => "notes generation failed: " + (error ?? state.ToString()),
+        _ => "notes generation failed",
     };
 
     private Task<object?> NotesOf(string id) => Ui<object?>(() =>

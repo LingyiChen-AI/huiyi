@@ -79,4 +79,21 @@ public class CliRequestTests
         foreach (var c in new[] { "status", "stop", "follow" }) Assert.False(CliRequests.StartsApp(c));
         foreach (var c in new[] { "start", "rename", "import", "todo.done", "group.create" }) Assert.True(CliRequests.StartsApp(c));
     }
+
+    [Fact]
+    public void WindowsAppLaunchUsesShellExecuteSoPipesAreNotInherited()
+    {
+        var exe = AppLauncher.BuildStartInfo(@"C:\App\HuiYi.exe", ["--background", "--data", @"C:\d"], waitForExit: false, isWindows: true);
+        Assert.True(exe.UseShellExecute);
+        Assert.Equal(System.Diagnostics.ProcessWindowStyle.Normal, exe.WindowStyle);
+        Assert.Equal(["--background", "--data", @"C:\d"], exe.ArgumentList);
+
+        var dll = AppLauncher.BuildStartInfo("dotnet", [@"C:\App\HuiYi.dll", "--background"], waitForExit: false, isWindows: true);
+        Assert.True(dll.UseShellExecute);
+        Assert.Equal(System.Diagnostics.ProcessWindowStyle.Hidden, dll.WindowStyle);
+
+        var unix = AppLauncher.BuildStartInfo("/app/HuiYi", ["--background"], waitForExit: false, isWindows: false);
+        Assert.False(unix.UseShellExecute);
+        Assert.Equal("/bin/sh", unix.FileName);
+    }
 }

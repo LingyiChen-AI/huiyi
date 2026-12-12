@@ -98,7 +98,13 @@ public static class CliInstall
         return sb.Append("\" with administrator privileges").ToString();
     }
 
-    /// The shell line that links `link` to `cli`, creating the folder first.
-    public static string LinkCommand(string cli, string link) =>
-        $"mkdir -p {ShellQuote(Path.GetDirectoryName(link) ?? "/")} && ln -sfn {ShellQuote(cli)} {ShellQuote(link)}";
+    /// The shell line that links `link` to `cli`, creating the folder first. Always uses POSIX slashes
+    /// (Path.GetDirectoryName turns them into backslashes on Windows).
+    public static string LinkCommand(string cli, string link)
+    {
+        var trimmed = link.TrimEnd('/');
+        var slash = trimmed.LastIndexOf('/');
+        var dir = slash > 0 ? trimmed[..slash] : "/";
+        return $"mkdir -p {ShellQuote(dir)} && ln -sfn {ShellQuote(cli)} {ShellQuote(link)}";
+    }
 }

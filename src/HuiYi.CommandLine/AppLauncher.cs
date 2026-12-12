@@ -50,16 +50,30 @@ internal static class AppLauncher
         }
     }
 
-    /// Starts `file` and does not wait for it (except `open`, which returns at once). On Unix the child is started through
-    /// the shell with its streams sent to nowhere, so it neither shares our terminal nor depends on pipes we would not read.
-    private static void Run(string file, List<string> args, bool waitForExit)
+    /// Starts `file` and does not wait for it (except `open`, which returns at once). Neither platform lets the background
+    /// app inherit our stdout/stderr pipes — otherwise any script or AI tool capturing `huiyi`'s output hangs waiting for
+    /// EOF until the app exits. On Windows ShellExecuteEx (UseShellExecute = true) launches detached without handle
+    /// inheritance; on Unix the shell redirects all streams to /dev/null.
+    internal static ProcessStartInfo BuildStartInfo(string file, IReadOnlyList<string> args, bool waitForExit, bool isWindows)
     {
-        var info = new ProcessStartInfo(waitForExit || OperatingSystem.IsWindows() ? file : "/bin/sh")
+        if (!waitForExit && isWindows)
+        {
+            var win = new ProcessStartInfo(file)
+            {
+                UseShellExecute = true,
+                WindowStyle = file.Equals("dotnet", StringComparison.OrdinalIgnoreCase)
+                    ? ProcessWindowStyle.Hidden
+                    : ProcessWindowStyle.Normal,
+            };
+            foreach (var a in args) win.ArgumentList.Add(a);
+            return win;
+        }
+        var info = new ProcessStartInfo(waitForExit ? file : "/bin/sh")
         {
             UseShellExecute = false,
             CreateNoWindow = true,
         };
-        if (waitForExit || OperatingSystem.IsWindows())
+        if (waitForExit)
         {
             foreach (var a in args) info.ArgumentList.Add(a);
         }
@@ -70,9 +84,15 @@ internal static class AppLauncher
             info.ArgumentList.Add(file);
             foreach (var a in args) info.ArgumentList.Add(a);
         }
+        return info;
+    }
+
+    private static void Run(string file, List<string> args, bool waitForExit)
+    {
+        var isWindows = OperatingSystem.IsWindows();
+        var info = BuildStartInfo(file, args, waitForExit, isWindows);
         using var p = Process.Start(info) ?? throw new InvalidOperationException($"could not run {file}");
-        // A direct Windows start is the app itself: do not wait for it. `open` and the shell return at once.
-        if (!waitForExit && OperatingSystem.IsWindows()) return;
+        if (!waitForExit && isWindows) return;
         p.WaitForExit(10_000);
         if (p.HasExited && p.ExitCode != 0) throw new InvalidOperationException($"{file} exited with {p.ExitCode}");
     }

@@ -68,14 +68,20 @@ public sealed class CliQuery
     /// when the caller knows it; otherwise `live` falls back to a guess from the files on disk.
     public CliResolve<Session> Meeting(string idOrPrefix, string? liveId = null)
     {
-        var all = Everything.OrderByDescending(s => s.StartedAt).ToList();
+        if (idOrPrefix.Trim() == "live" && liveId == null)
+            return One(GuessLive(Everything.OrderByDescending(s => s.StartedAt).FirstOrDefault()));
+        return Resolve(Everything, idOrPrefix, liveId);
+    }
+
+    /// The meeting-id rule over any list of meetings: full id, unique id prefix (case-insensitive), `latest` (newest),
+    /// or `live` (the meeting whose id is `liveId`; none when that is null). The app runs it over its in-memory store,
+    /// whose edits may not be on disk yet.
+    public static CliResolve<Session> Resolve(IReadOnlyList<Session> meetings, string idOrPrefix, string? liveId)
+    {
+        var all = meetings.OrderByDescending(s => s.StartedAt).ToList();
         var key = idOrPrefix.Trim();
         if (key == "latest") return One(all.FirstOrDefault());
-        if (key == "live")
-        {
-            if (liveId != null) return One(all.FirstOrDefault(s => s.Id == liveId));
-            return One(GuessLive(all.FirstOrDefault()));
-        }
+        if (key == "live") return One(liveId == null ? null : all.FirstOrDefault(s => s.Id == liveId));
         var exact = all.FirstOrDefault(s => s.Id == key);
         if (exact != null) return One(exact);
         if (key.Length == 0) return new(default, []);
@@ -110,9 +116,11 @@ public sealed class CliQuery
     }
 
     /// Finds a group by id, exact name, or unique name prefix (case-insensitive).
-    public CliResolve<SessionGroup> Group(string nameOrId)
+    public CliResolve<SessionGroup> Group(string nameOrId) => ResolveGroup(store?.Groups ?? [], nameOrId);
+
+    /// The group rule over any list of groups: id, exact name, or unique name prefix (case-insensitive).
+    public static CliResolve<SessionGroup> ResolveGroup(IReadOnlyList<SessionGroup> groups, string nameOrId)
     {
-        var groups = store?.Groups ?? [];
         var key = nameOrId.Trim();
         var exact = groups.Where(g => g.Id == key || string.Equals(g.Name, key, StringComparison.OrdinalIgnoreCase)).ToList();
         if (exact.Count == 1) return new(exact[0], exact);
@@ -178,7 +186,9 @@ public sealed class CliQuery
         return list;
     }
 
-    private static List<NoteItem> TodoItems(MeetingNotes notes)
+    /// A meeting's action items in the order `CliTodo.Index` counts them: todo-style sections first, then `Todos`;
+    /// blank items are left out. These are the notes' own objects, so the app can mark them done.
+    public static List<NoteItem> TodoItems(MeetingNotes notes)
     {
         var items = new List<NoteItem>();
         if (notes.Sections is { Count: > 0 } sections)

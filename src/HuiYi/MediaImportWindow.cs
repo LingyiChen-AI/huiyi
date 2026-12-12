@@ -187,6 +187,10 @@ public sealed class MediaImportWindow : Window
             ImportedId = await model.ImportMedia(input, remote, saveAudio, ShowStage, reporter, token);
         }
         catch (OperationCanceledException) { UiText.Set(status, "Text", () => L.T("已取消导入")); }
+        catch (ModelsNotReadyException)
+        {
+            UiText.Set(status, "Text", () => L.T("导入失败") + " · " + L.T("请先完成识别模型下载"));
+        }
         catch (Exception error)
         {
             Log.Debug($"import: failed {error.GetType().Name}");

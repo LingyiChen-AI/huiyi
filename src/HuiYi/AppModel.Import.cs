@@ -1,5 +1,4 @@
 using System.IO;
-using HuiYi.Localization;
 using HuiYi.Speech;
 
 namespace HuiYi.App;
@@ -26,7 +25,7 @@ public sealed partial class AppModel
         try
         {
             stage?.Invoke(ImportStage.PreparingModels);
-            if (!await EnsureEngines()) throw new InvalidOperationException(L.T("请先完成识别模型下载"));
+            if (!await EnsureEngines()) throw new ModelsNotReadyException();
             ct.ThrowIfCancellationRequested();
             var path = input;
             string? title = null;
@@ -81,7 +80,7 @@ public sealed partial class AppModel
     /// Recognizes a file into a meeting that is not saved anywhere. `progress` goes from 0 to 1.
     public async Task<Session> TranscribeFile(string file, IProgress<double> progress, CancellationToken ct)
     {
-        if (!await EnsureEngines()) throw new InvalidOperationException(L.T("请先完成识别模型下载"));
+        if (!await EnsureEngines()) throw new ModelsNotReadyException();
         ct.ThrowIfCancellationRequested();
         var session = await Task.Run(() => WindowsMediaImport.Recognize(file, Recognizer!, Models,
             Settings.SpeakerVoices, progress, ct, null));

@@ -5143,4 +5143,53 @@
   <data name="{0} 已存在，不是 huiyi 命令的链接，没有改动" xml:space="preserve">
     <value>{0} 已存在，不是 huiyi 命令的链接，没有改动</value>
   </data>
+
+  <data name="分屏" xml:space="preserve">
+    <value>分屏</value>
+  </data>
+  <data name="分屏 · 已开启" xml:space="preserve">
+    <value>分屏 · 已开启</value>
+  </data>
+  <data name="清空对话" xml:space="preserve">
+    <value>清空对话</value>
+  </data>
+  <data name="我的语言" xml:space="preserve">
+    <value>我的语言</value>
+  </data>
+  <data name="对方语言" xml:space="preserve">
+    <value>对方语言</value>
+  </data>
+  <data name="按住下方麦克风开始对话" xml:space="preserve">
+    <value>按住下方麦克风开始对话</value>
+  </data>
+  <data name="松开后手机自动外放译文，点击任意对话气泡可再播一遍；放桌上聊时可点右上角切换面对面分屏。" xml:space="preserve">
+    <value>松开后手机自动外放译文，点击任意对话气泡可再播一遍；放桌上聊时可点右上角切换面对面分屏。</value>
+  </data>
+  <data name="已就绪 · 按住说话，松开自动外放译文" xml:space="preserve">
+    <value>已就绪 · 按住说话，松开自动外放译文</value>
+  </data>
+  <data name="松开即可播报译文 · 点击文案重播" xml:space="preserve">
+    <value>松开即可播报译文 · 点击文案重播</value>
+  </data>
+  <data name="我说 · 译为 {0}" xml:space="preserve">
+    <value>我说 · 译为 {0}</value>
+  </data>
+  <data name="对方 · 译为 {0}" xml:space="preserve">
+    <value>对方 · 译为 {0}</value>
+  </data>
+  <data name="再播一遍" xml:space="preserve">
+    <value>再播一遍</value>
+  </data>
+  <data name="准备就绪 · {0}" xml:space="preserve">
+    <value>准备就绪 · {0}</value>
+  </data>
+  <data name="按住下方按钮说话，松开后自动播报译文" xml:space="preserve">
+    <value>按住下方按钮说话，松开后自动播报译文</value>
+  </data>
+  <data name="选择对方语言" xml:space="preserve">
+    <value>选择对方语言</value>
+  </data>
+  <data name="我 · {0}" xml:space="preserve">
+    <value>我 · {0}</value>
+  </data>
 </root>

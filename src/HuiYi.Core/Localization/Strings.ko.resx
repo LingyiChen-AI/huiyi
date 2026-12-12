@@ -5143,4 +5143,53 @@ D:\Apps\HuiYi 등 다른 위치를 선택하세요.</value>
   <data name="{0} 已存在，不是 huiyi 命令的链接，没有改动" xml:space="preserve">
     <value>{0}이(가) 이미 있으며 huiyi 명령의 링크가 아니어서 변경하지 않았습니다</value>
   </data>
+
+  <data name="分屏" xml:space="preserve">
+    <value>분할 화면</value>
+  </data>
+  <data name="分屏 · 已开启" xml:space="preserve">
+    <value>분할 · 켜짐</value>
+  </data>
+  <data name="清空对话" xml:space="preserve">
+    <value>대화 지우기</value>
+  </data>
+  <data name="我的语言" xml:space="preserve">
+    <value>내 언어</value>
+  </data>
+  <data name="对方语言" xml:space="preserve">
+    <value>상대방 언어</value>
+  </data>
+  <data name="按住下方麦克风开始对话" xml:space="preserve">
+    <value>아래 마이크를 길게 눌러 대화를 시작하세요</value>
+  </data>
+  <data name="松开后手机自动外放译文，点击任意对话气泡可再播一遍；放桌上聊时可点右上角切换面对面分屏。" xml:space="preserve">
+    <value>손을 떼면 번역문을 소리로 읽어 주며, 말풍선을 누르면 다시 들을 수 있습니다. 테이블에 두고 대화할 때는 오른쪽 위 분할 화면을 눌러 보세요.</value>
+  </data>
+  <data name="已就绪 · 按住说话，松开自动外放译文" xml:space="preserve">
+    <value>준비됨 · 길게 눌러 말하고 떼면 번역 재생</value>
+  </data>
+  <data name="松开即可播报译文 · 点击文案重播" xml:space="preserve">
+    <value>손을 떼면 재생 · 텍스트를 눌러 다시 듣기</value>
+  </data>
+  <data name="我说 · 译为 {0}" xml:space="preserve">
+    <value>나 · {0} 번역</value>
+  </data>
+  <data name="对方 · 译为 {0}" xml:space="preserve">
+    <value>상대방 · {0} 번역</value>
+  </data>
+  <data name="再播一遍" xml:space="preserve">
+    <value>다시 듣기</value>
+  </data>
+  <data name="准备就绪 · {0}" xml:space="preserve">
+    <value>준비됨 · {0}</value>
+  </data>
+  <data name="按住下方按钮说话，松开后自动播报译文" xml:space="preserve">
+    <value>아래 버튼을 길게 눌러 말하고 손을 떼면 번역을 읽어 줍니다</value>
+  </data>
+  <data name="选择对方语言" xml:space="preserve">
+    <value>상대방 언어 선택</value>
+  </data>
+  <data name="我 · {0}" xml:space="preserve">
+    <value>나 · {0}</value>
+  </data>
 </root>

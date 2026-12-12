@@ -1,4 +1,8 @@
 <p align="center">
+  <b>简体中文</b>
+  &nbsp;·&nbsp;
+  <a href="README.en.md">English</a>
+  &nbsp;·&nbsp;
   <a href="https://huiyi.cturing.cn/">🌐 官方网站：huiyi.cturing.cn</a>
   &nbsp;·&nbsp;
   <a href="https://linux.do/u/cturing/summary">💬 作者在 LINUX DO：@cturing</a>

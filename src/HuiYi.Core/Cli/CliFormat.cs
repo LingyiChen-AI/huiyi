@@ -62,7 +62,7 @@ public static class CliFormat
         return sb.ToString();
     }
 
-    /// A meeting's notes as `txt`, `md` or `json`. A meeting without notes yields an empty string (`null` for json).
+    /// A meeting's notes as `txt`, `md` or `json`. A meeting without notes yields an empty string (an empty notes object for json).
     public static string Notes(Session s, string format)
     {
         var notes = s.Notes is { IsEmpty: false } n

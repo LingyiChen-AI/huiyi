@@ -156,7 +156,7 @@ public sealed class CliQuery
         return null;
     }
 
-    /// Action items, newest meeting first. For one meeting every item shows; across meetings only open ones unless `all`.
+    /// Action items, newest meeting first. Only open items unless `all`, for one meeting (`meetingId`) as well as across meetings.
     /// `Index` counts the items within the meeting from 1, finished or not.
     public IReadOnlyList<CliTodo> Todos(string? meetingId, bool all)
     {

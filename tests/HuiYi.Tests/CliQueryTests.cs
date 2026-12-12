@@ -107,6 +107,24 @@ public sealed class CliQueryTests : IDisposable
     }
 
     [Fact]
+    public void TodosForOneMeetingOpenOnlyUnlessAll()
+    {
+        Assert.Single(Query().Todos(C, false));
+        Assert.Equal(2, Query().Todos(C, true).Count);
+    }
+
+    [Fact]
+    public void LiveGuessesMeetingWithoutEndOnDisk()
+    {
+        const string Live = "20261203-080000-dddd";
+        var sessions = Path.Combine(roaming, "Sessions");
+        Write(sessions, Live, "进行中", [("hi", 1.0)], notes: null);
+        var file = Path.Combine(sessions, Live, "session.json");
+        File.WriteAllText(file, File.ReadAllText(file).Replace("\"endedAt\":", "\"x\":"));
+        Assert.Equal(Live, Query().Meeting("live").Value?.Id);
+    }
+
+    [Fact]
     public void MissingFolderIsEmptyAndNotCreated()
     {
         var missing = Path.Combine(roaming, "nowhere");

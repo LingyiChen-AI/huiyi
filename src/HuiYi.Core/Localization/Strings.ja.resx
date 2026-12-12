@@ -5098,4 +5098,49 @@ D:\Apps\HuiYi など、別の場所を選んでください。</value>
   <data name="录制中的会议无法选择" xml:space="preserve">
     <value>録音中の会議は選択できません</value>
   </data>
+  <data name="命令行工具" xml:space="preserve">
+    <value>コマンドラインツール</value>
+  </data>
+  <data name="已添加到 PATH" xml:space="preserve">
+    <value>PATH に追加済み</value>
+  </data>
+  <data name="未添加到 PATH" xml:space="preserve">
+    <value>PATH に未追加</value>
+  </data>
+  <data name="添加到 PATH" xml:space="preserve">
+    <value>PATH に追加</value>
+  </data>
+  <data name="从 PATH 移除" xml:space="preserve">
+    <value>PATH から削除</value>
+  </data>
+  <data name="在终端或脚本里用 huiyi 命令管理会议，输入 huiyi help 查看用法。重新打开终端后生效。" xml:space="preserve">
+    <value>ターミナルやスクリプトから huiyi コマンドで会議を操作できます。使い方は huiyi help で確認できます。新しく開いたターミナルから有効です。</value>
+  </data>
+  <data name="在终端或脚本里用 huiyi 命令管理会议，输入 huiyi help 查看用法。" xml:space="preserve">
+    <value>ターミナルやスクリプトから huiyi コマンドで会議を操作できます。使い方は huiyi help で確認できます。</value>
+  </data>
+  <data name="当前不是安装版（开发版），没有命令行工具。" xml:space="preserve">
+    <value>インストール版ではない（開発版）ため、コマンドラインツールはありません。</value>
+  </data>
+  <data name="安装 huiyi 命令" xml:space="preserve">
+    <value>huiyi コマンドをインストール</value>
+  </data>
+  <data name="卸载" xml:space="preserve">
+    <value>アンインストール</value>
+  </data>
+  <data name="已安装：{0}" xml:space="preserve">
+    <value>インストール済み: {0}</value>
+  </data>
+  <data name="未安装" xml:space="preserve">
+    <value>未インストール</value>
+  </data>
+  <data name="已装到 {0}（没有写入 /usr/local/bin）。请把 ~/.local/bin 加入 PATH。" xml:space="preserve">
+    <value>{0} にインストールしました（/usr/local/bin ではありません）。~/.local/bin を PATH に追加してください。</value>
+  </data>
+  <data name="命令行工具操作失败：{0}" xml:space="preserve">
+    <value>コマンドラインツールの変更に失敗しました: {0}</value>
+  </data>
+  <data name="{0} 已存在，不是 huiyi 命令的链接，没有改动" xml:space="preserve">
+    <value>{0} は既に存在し、huiyi コマンドのリンクではないため、変更しませんでした</value>
+  </data>
 </root>

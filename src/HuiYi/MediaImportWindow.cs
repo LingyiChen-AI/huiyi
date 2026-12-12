@@ -146,6 +146,28 @@ public sealed class MediaImportWindow : Window
         e.Data.GetData(DataFormats.FileDrop) is string[] { Length: 1 } files && File.Exists(files[0])
         && Kinds.Contains(Path.GetExtension(files[0]).ToLowerInvariant()) ? files[0] : null;
 
+    /// What the status line says as each import step starts.
+    private void ShowStage(ImportStage stage)
+    {
+        switch (stage)
+        {
+            case ImportStage.PreparingModels:
+                UiText.Set(status, "Text", () => L.T("正在准备识别模型…"));
+                break;
+            case ImportStage.Downloading:
+                UiText.Set(status, "Text", () => L.T("正在下载音轨，首次使用会下载 yt-dlp…"));
+                break;
+            case ImportStage.Recognizing:
+                UiText.Set(status, "Text", () => L.T("正在识别音轨…"));
+                progress.IsIndeterminate = false;
+                break;
+            case ImportStage.SavingAudio:
+                UiText.Set(status, "Text", () => L.T("正在保存本地音频…"));
+                progress.IsIndeterminate = true;
+                break;
+        }
+    }
+
     private async Task Run(string input, bool remote)
     {
         if (cancellation != null) return;
@@ -159,53 +181,21 @@ public sealed class MediaImportWindow : Window
         progress.IsIndeterminate = true;
         progress.Visibility = Visibility.Visible;
         progress.Value = 0;
-        string? directory = null;
-        string? tempWav = saveAudio ? Path.Combine(Path.GetTempPath(), $"HuiYi-import-audio-{Guid.NewGuid():N}.wav") : null;
         try
         {
-            UiText.Set(status, "Text", () => L.T("正在准备识别模型…"));
-            if (!await model.EnsureEngines()) throw new InvalidOperationException(L.T("请先完成识别模型下载"));
-            token.ThrowIfCancellationRequested();
-            var path = input;
-            string? title = null;
-            if (remote)
-            {
-                UiText.Set(status, "Text", () => L.T("正在下载音轨，首次使用会下载 yt-dlp…"));
-                directory = Path.Combine(Path.GetTempPath(), "HuiYi-import-" + Guid.NewGuid().ToString("N"));
-                var downloaded = await VideoDownload.Download(input, directory, token);
-                path = downloaded.Path;
-                title = downloaded.Title;
-            }
-            UiText.Set(status, "Text", () => L.T("正在识别音轨…"));
-            progress.IsIndeterminate = false;
             var reporter = new Progress<double>(value => progress.Value = value);
-            var session = await Task.Run(() => WindowsMediaImport.Recognize(path, model.Recognizer!, model.Models,
-                model.Settings.SpeakerVoices, reporter, token, tempWav));
-            if (title != null) session.Title = title;
-            session.TemplateId = model.Settings.DefaultTemplateId;
-            token.ThrowIfCancellationRequested();
-            ImportedId = await Task.Run(() => model.Store.Import(session));
-            if (tempWav != null && File.Exists(tempWav) && !token.IsCancellationRequested)
-            {
-                UiText.Set(status, "Text", () => L.T("正在保存本地音频…"));
-                progress.IsIndeterminate = true;
-                try
-                {
-                    var folder = model.Store.SessionFolder(ImportedId);
-                    var archived = await Task.Run(() => WindowsAudioArchive.CompressToLocalArchive(folder, [tempWav]));
-                    if (!string.IsNullOrEmpty(archived))
-                        model.Store.SetHasAudio(ImportedId, true);
-                    else
-                        Log.Debug("import: audio archive skipped (empty)");
-                }
-                catch (Exception ex)
-                {
-                    // Archiving failure never blocks an already-imported meeting; keep private paths out of logs.
-                    Log.Debug($"import: audio archive skipped ({ex.GetType().Name})");
-                }
-            }
+            ImportedId = await model.ImportMedia(input, remote, saveAudio, ShowStage, reporter, token);
         }
         catch (OperationCanceledException) { UiText.Set(status, "Text", () => L.T("已取消导入")); }
+        catch (ModelsNotReadyException)
+        {
+            UiText.Set(status, "Text", () => L.T("导入失败") + " · " + L.T("请先完成识别模型下载"));
+        }
+        catch (MediaImportException known)
+        {
+            Log.Debug($"import: failed {known.Failure}");
+            UiText.Set(status, "Text", () => L.T("导入失败") + " · " + known.Localized);
+        }
         catch (Exception error)
         {
             Log.Debug($"import: failed {error.GetType().Name}");
@@ -214,8 +204,6 @@ public sealed class MediaImportWindow : Window
         }
         finally
         {
-            try { if (tempWav != null && File.Exists(tempWav)) File.Delete(tempWav); } catch { }
-            if (directory != null) { try { Directory.Delete(directory, true); } catch { } }
             cancellation.Dispose(); cancellation = null;
             file.IsEnabled = link.IsEnabled = keepAudio.IsEnabled = true;
             download.IsEnabled = link.Text.Trim().Length > 0;

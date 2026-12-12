@@ -88,6 +88,7 @@ public partial class SettingsWindow : Window
         UiText.Set(AboutText, "Text", () => L.T("语音识别与发言人区分都在本机完成。开源组件与许可见安装目录里的 NOTICE。"));
         App.Updates.Changed += () => Dispatcher.BeginInvoke(RenderUpdates);
         RenderUpdates();
+        RenderCli();
 
         model.Ai.Changed += () => Dispatcher.BeginInvoke(() =>
         {

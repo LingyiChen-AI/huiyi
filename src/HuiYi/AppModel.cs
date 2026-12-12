@@ -19,7 +19,7 @@ public static class Brand
 
 /// Wires the engines together and owns the windows. Engines raise events on worker threads; every
 /// handler here hops to the UI thread first.
-public sealed class AppModel
+public sealed partial class AppModel
 {
     public AppSettings Settings { get; } = AppSettings.Load();
     public SessionStore Store { get; } = new();

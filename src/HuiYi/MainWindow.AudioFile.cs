@@ -93,6 +93,8 @@ public partial class MainWindow
                     continue;
                 }
                 await CopyRecordings(folder, [(source, destination)]);
+                // As the other exports do: show where the copy went.
+                Native.Open(Path.GetDirectoryName(destination)!);
                 return;
             }
         }

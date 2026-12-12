@@ -231,6 +231,8 @@ public static class Snapshot
             main.ApplyMeetingSelection(rows[1], System.Windows.Input.ModifierKeys.Control);
         }
         Save(main, folder, "records-multiselect");
+    }
+
     private static void SaveTranslationSource(AppModel model, SettingsWindow window, string folder)
     {
         var box = window.MachineBox;

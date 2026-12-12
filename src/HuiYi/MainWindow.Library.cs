@@ -77,7 +77,11 @@ public partial class MainWindow
         }
         else
         {
-            if (anchorId == null && selected is { } current && current != live) multiIds.Add(current);
+            // The meeting open in the details joins the selection, but only when it is on screen: a
+            // row in a folded group is never picked up without being seen (as Shift leaves them out).
+            if (anchorId == null && selected is { } current && current != live
+                && treeGroups.Any(group => group.IsExpanded && group.Children.Any(r => r.Id == current)))
+                multiIds.Add(current);
             if (!multiIds.Add(row.Id)) multiIds.Remove(row.Id);
             anchorId = row.Id;
         }

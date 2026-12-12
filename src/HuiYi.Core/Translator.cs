@@ -30,8 +30,9 @@ public sealed class TranslationService(AiClient ai, AiClient? selectedAi = null)
         lock (resting) return resting.TryGetValue(e.Id, out var r) && DateTime.Now < r.Until;
     }
 
-    /// The user chose the AI for the line being said too, and an AI service is set up.
-    private AiClient? CurrentAi(string source) => MachineTranslators.AiSourceServiceId(source) != null ? selectedAi : ai;
+    /// The AI service the user picked as the translation source (an app without that picker has no
+    /// selectedAi: the default service then), else the default one.
+    private AiClient? CurrentAi(string source) => MachineTranslators.AiSourceServiceId(source) != null ? selectedAi ?? ai : ai;
 
     private static bool AiForDrafts(string source, AiClient? client) => MachineTranslators.IsAiSource(source) && client?.Usable == true;
 
@@ -61,6 +62,18 @@ public sealed class TranslationService(AiClient ai, AiClient? selectedAi = null)
             if (out1 != null)
             {
                 Log.Debug($"translate via=ai kind={kind} {(int)(DateTime.Now - started).TotalMilliseconds} ms");
+                return out1;
+            }
+        }
+        // The picked service out of order (no key, refused, down): finished lines and speak-back go to
+        // the default AI service as they did before there was a pick, ahead of the free translators.
+        if (kind != Kind.Draft && client != ai && ai.Usable)
+        {
+            var started = DateTime.Now;
+            var out1 = await ViaAi(ai, text, source, target, kind, shown);
+            if (out1 != null)
+            {
+                Log.Debug($"translate via=ai(default) kind={kind} {(int)(DateTime.Now - started).TotalMilliseconds} ms");
                 return out1;
             }
         }

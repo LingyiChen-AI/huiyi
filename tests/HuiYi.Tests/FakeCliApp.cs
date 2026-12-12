@@ -27,6 +27,9 @@ internal sealed class FakeCliApp : ICliApp, IDisposable
     public event Action<string>? LineChanged;
     public List<string> Imported { get; } = [];
 
+    /// When set, ImportMedia and Transcribe throw what it makes instead of succeeding.
+    public Func<Exception>? MediaFailure { get; set; }
+
     public Task<T> Ui<T>(Func<Task<T>> work) => work();
 
     public Task<bool> StartListening(string? resumeId)
@@ -44,10 +47,13 @@ internal sealed class FakeCliApp : ICliApp, IDisposable
     }
 
     /// A recognized line in the live meeting, announced the way MeetingController does.
-    public void Say(string text)
+    public void Say(string text, string srcLang = "auto", string dstLang = "zh-CN")
     {
         var id = LiveId ?? throw new InvalidOperationException("not listening");
-        var line = new TranscriptLine { Id = Guid.NewGuid().ToString("N")[..12], Src = text, T = Store.LinesOf(id).Count };
+        var line = new TranscriptLine
+        {
+            Id = Guid.NewGuid().ToString("N")[..12], Src = text, T = Store.LinesOf(id).Count, SrcLang = srcLang, DstLang = dstLang,
+        };
         Store.Mutate(id, s => s.Lines.Add(line));
         LineChanged?.Invoke(line.Id);
     }
@@ -70,6 +76,7 @@ internal sealed class FakeCliApp : ICliApp, IDisposable
     {
         progress.Report(0.5);
         await Task.Yield();
+        if (MediaFailure != null) throw MediaFailure();
         progress.Report(1);
         Imported.Add(fileOrUrl);
         return Add("20261210-080000-imp1", "导入的会", null, "导入的内容").Id;
@@ -77,6 +84,7 @@ internal sealed class FakeCliApp : ICliApp, IDisposable
 
     public Task<Session> Transcribe(string file, IProgress<double> progress, CancellationToken ct)
     {
+        if (MediaFailure != null) throw MediaFailure();
         progress.Report(1);
         return Task.FromResult(new Session
         {

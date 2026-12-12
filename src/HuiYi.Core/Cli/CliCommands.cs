@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Threading.Channels;
+using HuiYi.Speech;
 
 namespace HuiYi.Cli;
 
@@ -47,13 +48,43 @@ public sealed class CliCommands(ICliApp app)
         {
             end = CliMessage.Fail(CliExit.Failed, AiReason(e));
         }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // Not the tool hanging up: something inside gave up waiting (an HTTP request's timeout).
+            end = CliMessage.Fail(CliExit.Failed, "timed out");
+        }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
-            // The store's own checks (a live meeting can't be archived, group names must be unique, ...).
-            end = CliMessage.Fail(CliExit.Failed, e.Message);
+            end = CliMessage.Fail(CliExit.Failed, StoreReason(e));
         }
         await send(end);
     }
+
+    /// The store's own checks (a live meeting can't be archived, group names must be unique, ...) say why in English;
+    /// their text goes out without the "(Parameter 'name')" an ArgumentException adds. File and permission errors carry
+    /// the system's localized text and maybe a path, so only their type is named.
+    internal static string StoreReason(Exception e)
+    {
+        switch (e)
+        {
+            case ArgumentException a when a.ParamName != null:
+                var text = a.Message;
+                var cut = text.LastIndexOf(" (Parameter '", StringComparison.Ordinal);
+                return cut > 0 ? text[..cut] : text;
+            case ArgumentException or InvalidOperationException:
+                return e.Message;
+            default:
+                return $"file access failed ({e.GetType().Name})";
+        }
+    }
+
+    /// Fixed English for an import or transcription failure. The known kinds have English messages of their own; any
+    /// other exception's text may be localized by the system or quote a path, so only its type is named.
+    internal static string MediaReason(string what, Exception e) => e switch
+    {
+        ModelsNotReadyException or MediaImportException => $"{what} failed: {e.Message}",
+        _ => $"{what} failed ({e.GetType().Name})",
+    };
 
     private Task<object?> Dispatch(string command, CliArgs a, Func<CliMessage, Task> send, CancellationToken ct) => command switch
     {
@@ -125,19 +156,23 @@ public sealed class CliCommands(ICliApp app)
         app.LineChanged += OnLine;
         try
         {
-            var (live, display) = await Ui(() => (app.IsListening ? app.LiveId : null, app.Settings.SpeakerDisplay));
+            var (live, display, translating) = await Ui(() =>
+                (app.IsListening ? app.LiveId : null, app.Settings.SpeakerDisplay, app.Settings.TranslationOn));
             if (live == null) throw new CliFail(CliExit.Failed, "not listening");
-            if (fromStart) await SendLines(live, null, display, send);
+            var follow = new FollowState(live, display, translating, send);
+            if (fromStart) await SendLines(follow, null);
             while (true)
             {
-                await SendChanged(changed.Reader, live, display, send);
+                await SendChanged(changed.Reader, follow);
                 if (!await Ui(() => app.IsListening && app.LiveId == live)) break;
                 using var wait = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 wait.CancelAfter(FollowPoll);
                 try { await changed.Reader.WaitToReadAsync(wait.Token); }
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
             }
-            await SendChanged(changed.Reader, live, display, send);
+            await SendChanged(changed.Reader, follow);
+            // Recording is over: lines still waiting for a translation won't change much now, so they go out as final.
+            if (follow.Pending.Count > 0) await SendLines(follow, follow.Pending.ToList(), allFinal: true);
             return new { id = live };
         }
         finally
@@ -146,29 +181,38 @@ public sealed class CliCommands(ICliApp app)
         }
     }
 
-    private async Task SendChanged(ChannelReader<string> reader, string live, SpeakerDisplayMode display, Func<CliMessage, Task> send)
+    /// What one `follow` needs to send lines: the meeting, how speakers and translations are shown, and the ids of the
+    /// lines that went out as not final yet.
+    private sealed record FollowState(string Live, SpeakerDisplayMode Display, bool Translating, Func<CliMessage, Task> Send)
+    {
+        public HashSet<string> Pending { get; } = [];
+    }
+
+    private async Task SendChanged(ChannelReader<string> reader, FollowState follow)
     {
         var ids = new List<string>();
         while (reader.TryRead(out var id))
             if (id.Length > 0 && !ids.Contains(id)) ids.Add(id);
-        if (ids.Count > 0) await SendLines(live, ids, display, send);
+        if (ids.Count > 0) await SendLines(follow, ids);
     }
 
     /// Sends the live meeting's lines (only `ids` when given) as `line` messages. A line is final once its translation
-    /// is in, or when it needs none: after that it rarely changes.
-    private async Task SendLines(string live, IReadOnlyCollection<string>? ids, SpeakerDisplayMode display, Func<CliMessage, Task> send)
+    /// is in, when it needs none, when translation is off, or with `allFinal`: after that it rarely changes.
+    private async Task SendLines(FollowState follow, IReadOnlyCollection<string>? ids, bool allFinal = false)
     {
-        var s = app.Store.Snapshot(live);
+        var s = app.Store.Snapshot(follow.Live);
         if (s == null) return;
         var numbers = SpeakerLabels.Numbers(s);
         var names = SpeakerLabels.Names(s);
-        var mode = SpeakerLabels.DisplayModeOf(s, display);
+        var mode = SpeakerLabels.DisplayModeOf(s, follow.Display);
         foreach (var l in s.Lines)
         {
             if (ids != null && !ids.Contains(l.Id)) continue;
-            var final = l.Dst != null || Languages.SameLanguage(l.SrcLang, l.DstLang);
+            var final = allFinal || l.Dst != null || !follow.Translating || Languages.SameLanguage(l.SrcLang, l.DstLang);
+            if (final) follow.Pending.Remove(l.Id);
+            else follow.Pending.Add(l.Id);
             var speaker = SpeakerLabels.Who(l, numbers, names, mode);
-            await send(CliMessage.Line(new { id = l.Id, t = l.T, speaker, src = l.Src, dst = l.Dst, final }));
+            await follow.Send(CliMessage.Line(new { id = l.Id, t = l.T, speaker, src = l.Src, dst = l.Dst, final }));
         }
     }
 
@@ -297,7 +341,7 @@ public sealed class CliCommands(ICliApp app)
         }
         catch (Exception e) when (e is not (CliFail or OperationCanceledException))
         {
-            throw new CliFail(CliExit.Failed, "import failed: " + e.Message);
+            throw new CliFail(CliExit.Failed, MediaReason("import", e));
         }
         finally
         {
@@ -336,7 +380,7 @@ public sealed class CliCommands(ICliApp app)
         }
         catch (Exception e) when (e is not (CliFail or OperationCanceledException))
         {
-            throw new CliFail(CliExit.Failed, "transcription failed: " + e.Message);
+            throw new CliFail(CliExit.Failed, MediaReason("transcription", e));
         }
         finally
         {
@@ -411,19 +455,18 @@ public sealed class CliCommands(ICliApp app)
         var index = a.NeedInt("index");
         if (!a.Has("done")) throw CliFail.Usage("missing done or undone");
         var done = a.Flag("done");
-        var item = await Ui(() =>
-        {
-            var notes = app.Store.Get(s.Id)?.Notes;
-            var items = notes == null ? [] : CliQuery.TodoItems(notes);
-            return index >= 1 && index <= items.Count ? items[index - 1] : null;
-        });
-        if (item == null) throw new CliFail(CliExit.NotFound, $"to-do {index} not found in meeting {s.Id}");
-        // The store toggles; only toggle when the item isn't already as asked.
+        // Look the item up and mark it in one go, so nothing changes the notes in between. Every copy of the item is
+        // set, which also makes asking twice harmless.
         var text = await Ui(() =>
         {
-            if ((item.Done == true) != done) app.Store.ToggleTodoDone(s.Id, item.Text, item.Owner, item.Due);
+            var notes = app.Store.Get(s.Id)?.Notes;
+            var items = notes == null ? [] : TodoCenter.Items(notes);
+            if (index < 1 || index > items.Count) return null;
+            var item = items[index - 1];
+            app.Store.SetTodoDone(s.Id, item.Text, item.Owner, item.Due, done);
             return item.Text;
         });
+        if (text == null) throw new CliFail(CliExit.NotFound, $"to-do {index} not found in meeting {s.Id}");
         return new { id = s.Id, index, text, done };
     }
 
@@ -512,6 +555,8 @@ public sealed class CliCommands(ICliApp app)
         private readonly object gate = new();
         private Task last = Task.CompletedTask;
 
+        /// Queues a `progress` message behind the ones before it and returns at once: the importer reports from its
+        /// own thread and must not wait for the pipe.
         public void Report(double value)
         {
             lock (gate) last = last.ContinueWith(_ => send(CliMessage.Progress(value)), TaskScheduler.Default).Unwrap();
@@ -531,9 +576,13 @@ public sealed class CliCommands(ICliApp app)
 /// A command that failed with an exit code; `Details` go out as the error message's data.
 internal sealed class CliFail(int code, string message, object? data = null) : Exception(message)
 {
+    /// The exit code the tool ends with (see CliExit).
     public int Code { get; } = code;
+
+    /// Extra data for the error message, such as the candidates of an ambiguous id.
     public object? Details { get; } = data;
 
+    /// A usage error (exit code 2): a missing, mistyped or contradictory option.
     public static CliFail Usage(string message) => new(CliExit.Usage, message);
 }
 
@@ -546,6 +595,7 @@ internal sealed class CliArgs(Dictionary<string, JsonElement> args)
     /// True when the option was given at all (even as null or "").
     public bool Has(string name) => args.ContainsKey(name);
 
+    /// The option as text, null when it is missing or null; any other kind of value is a usage error.
     public string? Str(string name)
     {
         if (Get(name) is not { } v) return null;
@@ -553,6 +603,7 @@ internal sealed class CliArgs(Dictionary<string, JsonElement> args)
         return v.GetString();
     }
 
+    /// The option as text that is not blank; missing or blank is a usage error.
     public string Need(string name)
     {
         var s = Str(name);
@@ -560,6 +611,7 @@ internal sealed class CliArgs(Dictionary<string, JsonElement> args)
         return s;
     }
 
+    /// The option as true or false, false when missing; any other value is a usage error.
     public bool Flag(string name) => Get(name) switch
     {
         null => false,
@@ -568,6 +620,7 @@ internal sealed class CliArgs(Dictionary<string, JsonElement> args)
         _ => throw CliFail.Usage($"--{name} must be true or false"),
     };
 
+    /// The option as a whole number that fits an int; missing or anything else is a usage error.
     public int NeedInt(string name)
     {
         if (Get(name) is not { } v) throw CliFail.Usage($"missing --{name}");

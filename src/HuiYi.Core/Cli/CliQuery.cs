@@ -165,7 +165,7 @@ public sealed class CliQuery
     }
 
     /// Action items, newest meeting first. Only open items unless `all`, for one meeting (`meetingId`) as well as across meetings.
-    /// `Index` counts the items within the meeting from 1, finished or not.
+    /// `Index` counts the items within the meeting from 1, finished or not, each item once (TodoCenter.Items).
     public IReadOnlyList<CliTodo> Todos(string? meetingId, bool all)
     {
         var list = new List<CliTodo>();
@@ -174,7 +174,7 @@ public sealed class CliQuery
         foreach (var s in source)
         {
             if (s.Notes == null) continue;
-            var items = TodoItems(s.Notes);
+            var items = TodoCenter.Items(s.Notes);
             for (var i = 0; i < items.Count; i++)
             {
                 var item = items[i];
@@ -184,17 +184,6 @@ public sealed class CliQuery
             }
         }
         return list;
-    }
-
-    /// A meeting's action items in the order `CliTodo.Index` counts them: todo-style sections first, then `Todos`;
-    /// blank items are left out. These are the notes' own objects, so the app can mark them done.
-    public static List<NoteItem> TodoItems(MeetingNotes notes)
-    {
-        var items = new List<NoteItem>();
-        if (notes.Sections is { Count: > 0 } sections)
-            foreach (var sec in sections.Where(TodoCenter.IsTodoSection)) items.AddRange(sec.Items);
-        items.AddRange(notes.Todos);
-        return items.Where(i => !string.IsNullOrWhiteSpace(i.Text)).ToList();
     }
 
     /// The built-in note templates followed by the user's own, read from this data folder.

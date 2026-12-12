@@ -116,8 +116,10 @@ public static class CliFormat
     {
         var extra = new[] { i.Owner, i.Due }.Where(x => !string.IsNullOrEmpty(x)).ToList();
         var tail = extra.Count > 0 ? $"（{string.Join("，", extra)}）" : "";
-        var box = todo ? (i.Done == true ? "[x] " : "[ ] ") : "";
-        return $"- {(markdown || todo ? box : "")}{i.Text}{tail}";
+        var box = "";
+        if (todo && i.Done == true) box = "[x] ";
+        else if (todo) box = "[ ] ";
+        return $"- {box}{i.Text}{tail}";
     }
 
     /// One tab-separated row of a listing: id, start time, duration, group, title.

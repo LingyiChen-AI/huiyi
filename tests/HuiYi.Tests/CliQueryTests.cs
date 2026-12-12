@@ -100,6 +100,22 @@ public sealed class CliQueryTests : IDisposable
     }
 
     [Fact]
+    public void TodoItemsCountEachItemOnce()
+    {
+        NoteItem[] Copies() => [new() { Text = "a", Owner = "x" }, new() { Text = "b " }];
+        var notes = new MeetingNotes
+        {
+            Sections = [new() { Key = "todos", Style = "todo", Items = [.. Copies()] }],
+            Todos = [.. Copies()],
+        };
+        notes.Todos[1].Done = true;
+        var items = TodoCenter.Items(notes);
+        Assert.Equal(["a", "b"], items.Select(i => i.Text));
+        Assert.Null(items[0].Done);
+        Assert.True(items[1].Done);
+    }
+
+    [Fact]
     public void TodosOpenOnlyByDefault()
     {
         Assert.Single(Query().Todos(null, false));

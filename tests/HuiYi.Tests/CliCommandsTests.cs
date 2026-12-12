@@ -1,5 +1,6 @@
 using System.Text.Json;
 using HuiYi.Cli;
+using HuiYi.Speech;
 
 namespace HuiYi.Tests;
 
@@ -9,6 +10,7 @@ public sealed class CliCommandsTests : IDisposable
     private const string A = "20261201-100000-aaaa";
     private const string B = "20261201-110000-aabb";
     private const string C = "20261202-090000-cccc";
+    private const string D = "20261130-090000-dddd";
     private readonly FakeCliApp app = new();
     private readonly string media = Path.Combine(Path.GetTempPath(), "HuiYi-cli-media-" + Guid.NewGuid().ToString("N")[..8] + ".mp3");
 
@@ -22,6 +24,15 @@ public sealed class CliCommandsTests : IDisposable
             Todos = [new() { Text = "发邮件", Owner = "小王" }, new() { Text = "写报告", Done = true }],
         };
         app.Add(C, "评审", notes, "预算批了");
+        // The way notes look after a reload: the todos section and Todos hold separate copies of the same items.
+        NoteItem[] Copies() => [new() { Text = "订会议室", Owner = "小李" }, new() { Text = "发纪要 ", Due = "周五" }];
+        var twice = new MeetingNotes
+        {
+            Summary = "s",
+            Sections = [new() { Key = "todos", Title = "待办", Style = "todo", Items = [.. Copies()] }],
+            Todos = [.. Copies()],
+        };
+        app.Add(D, "复制的待办", twice, "一句");
         File.WriteAllBytes(media, [1, 2, 3]);
     }
 
@@ -101,6 +112,29 @@ public sealed class CliCommandsTests : IDisposable
     }
 
     [Fact]
+    public async Task TodoMarksEveryCopyAndIsHarmlessTwice()
+    {
+        Assert.Equal(2, new CliQuery(app.Roaming).Todos(D, true).Count);
+        for (var i = 0; i < 2; i++)
+        {
+            var m = await Last("todo", new { id = D, index = 2, done = true });
+            Assert.Equal("result", m.Kind);
+            Assert.Equal("发纪要", m.Data!.Value.GetProperty("text").GetString());
+            var n = app.Store.Get(D)!.Notes!;
+            Assert.True(n.Todos[1].Done);
+            Assert.True(n.Sections![0].Items[1].Done);
+            Assert.Null(n.Todos[0].Done);
+        }
+        var todos = new CliQuery(app.Roaming).Todos(D, true);
+        Assert.Equal(2, todos.Count);
+        Assert.True(todos[1].Done);
+        await Last("todo", new { id = D, index = 2, done = false });
+        var after = app.Store.Get(D)!.Notes!;
+        Assert.Null(after.Todos[1].Done);
+        Assert.Null(after.Sections![0].Items[1].Done);
+    }
+
+    [Fact]
     public async Task TodoIndexOutOfRangeIsNotFound()
     {
         Assert.Equal(4, (await Last("todo", new { id = C, index = 3, done = true })).Code);
@@ -169,6 +203,69 @@ public sealed class CliCommandsTests : IDisposable
         var s = m.Data!.Value.Deserialize<Session>(Json.Options)!;
         Assert.Equal("你好", s.Lines.Single().Src);
         Assert.Equal(before, app.Store.All.Count);
+    }
+
+    [Fact]
+    public async Task FollowLinesAreFinalWhenTranslationIsOff()
+    {
+        app.Settings.TranslationOn = false;
+        await app.StartListening(null);
+        app.Say("你好", "zh-CN", "en");
+        var sent = await Follow();
+        var line = Assert.Single(sent, m => m.Kind == "line");
+        Assert.True(line.Data!.Value.GetProperty("final").GetBoolean());
+        Assert.Equal("result", sent[^1].Kind);
+    }
+
+    [Fact]
+    public async Task FollowSendsWaitingLinesAsFinalWhenRecordingStops()
+    {
+        app.Settings.TranslationOn = true;
+        await app.StartListening(null);
+        app.Say("你好", "zh-CN", "en");
+        var lines = (await Follow()).Where(m => m.Kind == "line").Select(m => m.Data!.Value).ToList();
+        Assert.Equal(2, lines.Count);
+        Assert.Equal(lines[0].GetProperty("id").GetString(), lines[1].GetProperty("id").GetString());
+        Assert.False(lines[0].GetProperty("final").GetBoolean());
+        Assert.True(lines[1].GetProperty("final").GetBoolean());
+    }
+
+    /// Follows from the start and stops recording when the first line arrives.
+    private async Task<List<CliMessage>> Follow()
+    {
+        var sent = new List<CliMessage>();
+        var json = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>("{\"fromStart\":true}")!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await new CliCommands(app).Run(new CliRequest("follow", json), async m =>
+        {
+            sent.Add(m);
+            if (m.Kind == "line" && app.IsListening) await app.StopListening();
+        }, timeout.Token);
+        return sent;
+    }
+
+    [Fact]
+    public async Task MediaFailuresAreEnglishAndNeverQuoteTheSystem()
+    {
+        app.MediaFailure = () => new MediaImportException(MediaFailure.NoSpeech);
+        Assert.Equal("import failed: no speech was recognized in the file", (await Last("import", new { file = media })).Text);
+        Assert.Equal("transcription failed: no speech was recognized in the file",
+            (await Last("transcribe", new { file = media })).Text);
+        app.MediaFailure = () => new IOException("拒绝访问 /Users/x/secret.mp3");
+        Assert.Equal("import failed (IOException)", (await Last("import", new { file = media })).Text);
+        app.MediaFailure = () => new TaskCanceledException();
+        var m = await Last("import", new { file = media });
+        Assert.Equal(1, m.Code);
+        Assert.Equal("timed out", m.Text);
+    }
+
+    [Fact]
+    public async Task StoreRuleMessagesLeaveOutTheParameterName()
+    {
+        await Last("group.create", new { name = "项目" });
+        var m = await Last("group.create", new { name = "项目" });
+        Assert.Equal(1, m.Code);
+        Assert.Equal("Group names must be nonempty and unique.", m.Text);
     }
 
     [Fact]

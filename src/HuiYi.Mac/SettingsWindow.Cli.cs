@@ -71,10 +71,10 @@ public sealed partial class SettingsWindow
         var cli = CliPath;
         if (cli == null || cliBusy) return;
         cliBusy = true;
-        RenderCli();
-        string? error;
+        string? error = null;
         try
         {
+            RenderCli();
             var link = InstalledLink();
             error = await Task.Run(() => link != null ? Uninstall(link) : Install(cli));
         }
@@ -87,8 +87,15 @@ public sealed partial class SettingsWindow
         {
             cliBusy = false;
         }
-        RenderCli();
-        if (error != null && cliHelp != null) cliHelp.Text = L.F("命令行工具操作失败：{0}", error);
+        try
+        {
+            RenderCli();
+            if (error != null && cliHelp != null) cliHelp.Text = L.F("命令行工具操作失败：{0}", error);
+        }
+        catch (Exception e)
+        {
+            Log.Debug($"cli: render {e.GetType().Name}");
+        }
     }
 
     /// Why `link` may not be replaced: something that is not our symlink is already there. Null when the path is free or ours.

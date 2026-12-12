@@ -30,7 +30,8 @@ public partial class SettingsWindow
     {
         kind = RegistryValueKind.ExpandString;
         using var key = Registry.CurrentUser.OpenSubKey("Environment");
-        if (key?.GetValue("Path", "", RegistryValueOptions.DoNotExpandEnvironmentNames) is not string value) return "";
+        // No key or no Path value (a fresh account) reads as empty; GetValueKind throws for a missing value.
+        if (key?.GetValue("Path", null, RegistryValueOptions.DoNotExpandEnvironmentNames) is not string value) return "";
         if (key.GetValueKind("Path") == RegistryValueKind.String) kind = RegistryValueKind.String;
         return value;
     }
@@ -60,7 +61,7 @@ public partial class SettingsWindow
             var path = ReadUserPath(out var kind);
             var next = CliInstall.PathHas(path, CliFolder) ? CliInstall.PathRemove(path, CliFolder) : CliInstall.PathAdd(path, CliFolder);
             using var key = Registry.CurrentUser.OpenSubKey("Environment", writable: true)
-                ?? throw new InvalidOperationException("no Environment key");
+                ?? Registry.CurrentUser.CreateSubKey("Environment");
             if (next.Length == 0) key.DeleteValue("Path", throwOnMissingValue: false);
             else key.SetValue("Path", next, kind);
             // Tells running programs (Explorer, which starts new terminals) to read the environment again; it can block

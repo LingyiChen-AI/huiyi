@@ -33,6 +33,7 @@ public static class Snapshot
             });
 
         if (latest != null) SaveRecordingActions(model, latest, folder);
+        Save(VoiceRenameWindow.MergeConfirmationForSnapshot(), folder, "voice-merge-confirmation");
         Save(new SetupWindow(model), folder, "setup");
         var main = new MainWindow(model);
         Save(main, folder, "main-notes", keepOpen: true);

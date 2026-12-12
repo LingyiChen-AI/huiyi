@@ -5018,4 +5018,22 @@
   <data name="未删除会议或本地录音。请检查保存位置是否可写，以及磁盘空间是否充足。" xml:space="preserve">
     <value>會議和本機錄音均未刪除。請檢查儲存位置是否可寫入，以及磁碟空間是否足夠。</value>
   </data>
+  <data name="改名" xml:space="preserve">
+    <value>改名</value>
+  </data>
+  <data name="声纹改名" xml:space="preserve">
+    <value>聲紋改名</value>
+  </data>
+  <data name="请输入声纹名称。" xml:space="preserve">
+    <value>請輸入聲紋名稱。</value>
+  </data>
+  <data name="此声纹已不存在，请返回声纹库。" xml:space="preserve">
+    <value>此聲紋已不存在，請返回聲紋庫。</value>
+  </data>
+  <data name="新会议识别此声纹时使用新名称，历史会议不变。" xml:space="preserve">
+    <value>新會議辨識此聲紋時使用新名稱，歷史會議不變。</value>
+  </data>
+  <data name="已有同名声纹，合并为一人？" xml:space="preserve">
+    <value>已有同名聲紋，合併為一人？</value>
+  </data>
 </root>

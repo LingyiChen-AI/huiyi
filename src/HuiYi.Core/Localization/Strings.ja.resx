@@ -5018,4 +5018,22 @@ D:\Apps\HuiYi など、別の場所を選んでください。</value>
   <data name="未删除会议或本地录音。请检查保存位置是否可写，以及磁盘空间是否充足。" xml:space="preserve">
     <value>会議とローカル録音は削除していません。保存先に書き込めるか、空き容量が十分かを確認してください。</value>
   </data>
+  <data name="改名" xml:space="preserve">
+    <value>名前を変更</value>
+  </data>
+  <data name="声纹改名" xml:space="preserve">
+    <value>声紋の名前を変更</value>
+  </data>
+  <data name="请输入声纹名称。" xml:space="preserve">
+    <value>声紋の名前を入力してください。</value>
+  </data>
+  <data name="此声纹已不存在，请返回声纹库。" xml:space="preserve">
+    <value>この声紋はもうありません。声紋ライブラリに戻ってください。</value>
+  </data>
+  <data name="新会议识别此声纹时使用新名称，历史会议不变。" xml:space="preserve">
+    <value>新しい会議でこの声紋を認識すると、新しい名前が使われます。過去の会議は変わりません。</value>
+  </data>
+  <data name="已有同名声纹，合并为一人？" xml:space="preserve">
+    <value>同じ名前の声紋があります。1 人に統合しますか？</value>
+  </data>
 </root>

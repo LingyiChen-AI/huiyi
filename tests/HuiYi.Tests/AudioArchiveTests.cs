@@ -5,7 +5,6 @@ namespace HuiYi.Tests;
 
 public sealed class AudioArchiveTests
 {
-#if WINDOWS
     [Theory]
     [InlineData("  项目<周>:会/\\|?*\". ..\t  ", ".m4a", "项目周会")]
     [InlineData("\u0001\t . . ", ".wav", "audio")]
@@ -96,6 +95,36 @@ public sealed class AudioArchiveTests
         finally { Directory.Delete(dir, true); }
     }
 
+    [Fact]
+    public void RecordingNameDropsWindowsInvalidCharactersOnEveryPlatform()
+    {
+        var name = RecordingBackup.SuggestedFileName(DateTime.Now, "a<b>c:d\"e/f\\g|h?i*j\u001fk", "audio.m4a");
+        Assert.EndsWith("_abcdefghijk.m4a", name);
+    }
+
+#if !WINDOWS
+    /// A Mac (or Linux) folder reached through a symbolic link is still the meeting folder: a copy
+    /// saved "beside" it through the link would be deleted with the meeting.
+    [Fact]
+    public void DestinationThroughALinkIntoTheMeetingFolderIsRefused()
+    {
+        var dir = Directory.CreateTempSubdirectory("HuiYi-link-test-");
+        try
+        {
+            var folder = dir.CreateSubdirectory("meeting").FullName;
+            var link = Path.Combine(dir.FullName, "shortcut");
+            Directory.CreateSymbolicLink(link, folder);
+            var source = Path.Combine(folder, "audio.m4a");
+            File.WriteAllBytes(source, Enumerable.Range(0, 128).Select(i => (byte)i).ToArray());
+
+            Assert.False(RecordingBackup.DestinationsAreOutside(folder, [Path.Combine(link, "copy.m4a")]));
+            Assert.Throws<IOException>(() => RecordingBackup.SaveCopies(folder, [(source, Path.Combine(link, "copy.m4a"))]));
+            Assert.False(File.Exists(Path.Combine(folder, "copy.m4a")));
+            Assert.True(RecordingBackup.DestinationsAreOutside(folder, [Path.Combine(dir.FullName, "copy.m4a")]));
+            Assert.Equal(RecordingBackup.FollowLinks(folder), RecordingBackup.FollowLinks(link));
+        }
+        finally { dir.Delete(recursive: true); }
+    }
 #endif
 
     [Fact]

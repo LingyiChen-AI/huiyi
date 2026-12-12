@@ -198,6 +198,11 @@ public sealed class MediaImportWindow : Window
         }
         catch (OperationCanceledException) { Say(L.T("已取消导入")); }
         catch (ModelsNotReadyException) { Say(L.T("导入失败") + " · " + L.T("请先完成识别模型下载")); }
+        catch (MediaImportException known)
+        {
+            Log.Debug($"import: failed {known.Failure}");
+            Say(L.T("导入失败") + " · " + known.Localized);
+        }
         catch (Exception e)
         {
             Log.Debug($"import: failed {e.GetType().Name}");

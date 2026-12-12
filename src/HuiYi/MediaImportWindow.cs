@@ -191,6 +191,11 @@ public sealed class MediaImportWindow : Window
         {
             UiText.Set(status, "Text", () => L.T("导入失败") + " · " + L.T("请先完成识别模型下载"));
         }
+        catch (MediaImportException known)
+        {
+            Log.Debug($"import: failed {known.Failure}");
+            UiText.Set(status, "Text", () => L.T("导入失败") + " · " + known.Localized);
+        }
         catch (Exception error)
         {
             Log.Debug($"import: failed {error.GetType().Name}");

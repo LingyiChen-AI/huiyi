@@ -14,8 +14,9 @@ public sealed class CliInstallTests : IDisposable
     [Fact]
     public void PathAddAppendsOnceAndComparesCaseInsensitively()
     {
-        var added = CliInstall.PathAdd(@"C:\a;C:\b\", @"C:\App\cli");
-        Assert.Equal(@"C:\a;C:\b\;C:\App\cli", added);
+        var added = CliInstall.PathAdd(@"C:\a;%USERPROFILE%\b", @"C:\App\cli");
+        Assert.Equal(@"C:\a;%USERPROFILE%\b;C:\App\cli", added);
+        Assert.Equal(@"C:\a;C:\App\cli", CliInstall.PathAdd(@"C:\a;", @"C:\App\cli"));
         Assert.Equal(added, CliInstall.PathAdd(added, @"c:\app\CLI\"));
         Assert.Equal(@"C:\App\cli", CliInstall.PathAdd(null, @"C:\App\cli"));
     }
@@ -23,7 +24,7 @@ public sealed class CliInstallTests : IDisposable
     [Fact]
     public void PathRemoveDropsEveryMatchAndKeepsTheRest()
     {
-        Assert.Equal(@"C:\a;C:\b", CliInstall.PathRemove(@"C:\a;C:\App\cli;C:\b;c:\app\cli\", @"C:\App\cli"));
+        Assert.Equal(@"C:\a;;%USERPROFILE%\b;;", CliInstall.PathRemove(@"C:\a;;C:\App\cli;%USERPROFILE%\b;;c:\app\cli\;", @"C:\App\cli"));
         Assert.False(CliInstall.PathHas(@"C:\a", @"C:\App\cli"));
         Assert.Equal("", CliInstall.PathRemove(null, @"C:\App\cli"));
     }
@@ -53,7 +54,7 @@ public sealed class CliInstallTests : IDisposable
     public void AdminScriptQuotesPathsWithSpacesAndQuotes()
     {
         var shell = CliInstall.LinkCommand("/Applications/My \"App\".app/it's/huiyi-cli", "/usr/local/bin/huiyi");
-        Assert.Equal("mkdir -p '/usr/local/bin' && ln -sf '/Applications/My \"App\".app/it'\\''s/huiyi-cli' '/usr/local/bin/huiyi'", shell);
+        Assert.Equal("mkdir -p '/usr/local/bin' && ln -sfn '/Applications/My \"App\".app/it'\\''s/huiyi-cli' '/usr/local/bin/huiyi'", shell);
         var script = CliInstall.AdminScript(shell);
         Assert.StartsWith("do shell script \"mkdir -p '/usr/local/bin'", script);
         Assert.Contains("My \\\"App\\\".app", script);

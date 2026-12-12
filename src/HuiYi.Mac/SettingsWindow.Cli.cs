@@ -72,29 +72,43 @@ public sealed partial class SettingsWindow
         if (cli == null || cliBusy) return;
         cliBusy = true;
         RenderCli();
+        string? error;
         try
         {
             var link = InstalledLink();
-            var error = await Task.Run(() => link != null ? Uninstall(link) : Install(cli));
-            cliBusy = false;
-            RenderCli();
-            if (error != null && cliHelp != null) cliHelp.Text = L.F("命令行工具操作失败：{0}", error);
+            error = await Task.Run(() => link != null ? Uninstall(link) : Install(cli));
+        }
+        catch (Exception e)
+        {
+            Log.Debug($"cli: {e.GetType().Name}");
+            error = e.Message;
         }
         finally
         {
             cliBusy = false;
         }
+        RenderCli();
+        if (error != null && cliHelp != null) cliHelp.Text = L.F("命令行工具操作失败：{0}", error);
     }
+
+    /// Why `link` may not be replaced: something that is not our symlink is already there. Null when the path is free or ours.
+    private static string? Blocked(string link) =>
+        (File.Exists(link) || Directory.Exists(link) || new FileInfo(link).LinkTarget != null) && !CliInstall.IsCliLink(link)
+            ? L.F("{0} 已存在，不是 huiyi 命令的链接，没有改动", link) : null;
 
     /// Links in /usr/local/bin through the administrator prompt; when that is refused or fails, in ~/.local/bin instead.
     /// Returns an error text, or null on success.
     private static string? Install(string cli)
     {
-        if (Admin(CliInstall.LinkCommand(cli, SystemLink)) == null) return null;
+        var blocked = Blocked(SystemLink) ?? Blocked(UserLink);
+        if (blocked != null) return blocked;
+        var failed = Admin(CliInstall.LinkCommand(cli, SystemLink));
+        if (failed == null) return null;
+        Log.Debug($"cli: administrator link failed ({CliInstall.Brief(failed)}), using ~/.local/bin");
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(UserLink)!);
-            if (File.Exists(UserLink) || new FileInfo(UserLink).LinkTarget != null) File.Delete(UserLink);
+            if (new FileInfo(UserLink).LinkTarget != null || File.Exists(UserLink)) File.Delete(UserLink);
             File.CreateSymbolicLink(UserLink, cli);
             return null;
         }
@@ -128,10 +142,12 @@ public sealed partial class SettingsWindow
         try
         {
             using var p = Process.Start(info)!;
-            var err = p.StandardError.ReadToEnd();
-            p.StandardOutput.ReadToEnd();
+            // Both pipes are read at once: a full one would stall the child while we wait on the other.
+            var output = p.StandardOutput.ReadToEndAsync();
+            var err = p.StandardError.ReadToEndAsync();
             p.WaitForExit();
-            return p.ExitCode == 0 ? null : err.Trim();
+            Task.WaitAll(output, err);
+            return p.ExitCode == 0 ? null : err.Result.Trim();
         }
         catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception)
         {

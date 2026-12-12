@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using HuiYi.Cli;
 using HuiYi.Localization;
+using Microsoft.Win32;
 
 namespace HuiYi.App;
 
@@ -22,8 +23,17 @@ public partial class SettingsWindow
 
     private static bool CliShipped => File.Exists(Path.Combine(CliFolder, "huiyi.exe"));
 
-    private static bool CliOnPath =>
-        CliInstall.PathHas(Environment.GetEnvironmentVariable("Path", EnvironmentVariableTarget.User), CliFolder);
+    private static bool CliOnPath => CliInstall.PathHas(ReadUserPath(out _), CliFolder);
+
+    /// The user's PATH as stored, %VARIABLES% unexpanded (the Environment class would expand and so freeze them).
+    private static string ReadUserPath(out RegistryValueKind kind)
+    {
+        kind = RegistryValueKind.ExpandString;
+        using var key = Registry.CurrentUser.OpenSubKey("Environment");
+        if (key?.GetValue("Path", "", RegistryValueOptions.DoNotExpandEnvironmentNames) is not string value) return "";
+        if (key.GetValueKind("Path") == RegistryValueKind.String) kind = RegistryValueKind.String;
+        return value;
+    }
 
     private void RenderCli()
     {
@@ -47,14 +57,20 @@ public partial class SettingsWindow
     {
         try
         {
-            var path = Environment.GetEnvironmentVariable("Path", EnvironmentVariableTarget.User);
-            var next = CliOnPath ? CliInstall.PathRemove(path, CliFolder) : CliInstall.PathAdd(path, CliFolder);
-            Environment.SetEnvironmentVariable("Path", next, EnvironmentVariableTarget.User);
-            // Tells running programs (Explorer, which starts new terminals) to read the environment again.
-            SendMessageTimeout(new IntPtr(0xFFFF), WmSettingChange, IntPtr.Zero, "Environment", SmtoAbortIfHung, 2000, out _);
+            var path = ReadUserPath(out var kind);
+            var next = CliInstall.PathHas(path, CliFolder) ? CliInstall.PathRemove(path, CliFolder) : CliInstall.PathAdd(path, CliFolder);
+            using var key = Registry.CurrentUser.OpenSubKey("Environment", writable: true)
+                ?? throw new InvalidOperationException("no Environment key");
+            if (next.Length == 0) key.DeleteValue("Path", throwOnMissingValue: false);
+            else key.SetValue("Path", next, kind);
+            // Tells running programs (Explorer, which starts new terminals) to read the environment again; it can block
+            // while one hangs, so not on the UI thread.
+            Task.Run(() => SendMessageTimeout(new IntPtr(0xFFFF), WmSettingChange, IntPtr.Zero, "Environment", SmtoAbortIfHung, 1500,
+                out _));
         }
         catch (Exception ex)
         {
+            // The app has no information box without a cancel button, so the confirmation box carries the message.
             Dialog.Confirm(this, L.T("命令行工具"), L.F("命令行工具操作失败：{0}", ex.Message));
         }
         RenderCli();

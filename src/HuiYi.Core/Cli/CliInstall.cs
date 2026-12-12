@@ -9,12 +9,17 @@ public static class CliInstall
     /// True when `dir` is one of the entries of a PATH value. Entries compare case-insensitively, without a trailing slash.
     public static bool PathHas(string? path, string dir) => Entries(path).Any(e => Same(e, dir));
 
-    /// The PATH value with `dir` appended, or unchanged when it is already there.
-    public static string PathAdd(string? path, string dir) =>
-        PathHas(path, dir) ? path ?? "" : string.Join(';', Entries(path).Append(Trim(dir)));
+    /// The PATH value with `dir` appended after the existing text (which stays as it is), or unchanged when it is already there.
+    public static string PathAdd(string? path, string dir)
+    {
+        if (PathHas(path, dir)) return path ?? "";
+        if (string.IsNullOrEmpty(path)) return Trim(dir);
+        return path.EndsWith(';') ? path + Trim(dir) : path + ";" + Trim(dir);
+    }
 
-    /// The PATH value without any entry equal to `dir`.
-    public static string PathRemove(string? path, string dir) => string.Join(';', Entries(path).Where(e => !Same(e, dir)));
+    /// The PATH value without the entries equal to `dir`; every other entry, empty ones included, stays byte for byte.
+    public static string PathRemove(string? path, string dir) =>
+        string.Join(';', (path ?? "").Split(';').Where(e => !Same(e.Trim(), dir) || e.Trim().Length == 0));
 
     private static IEnumerable<string> Entries(string? path) =>
         (path ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -74,6 +79,14 @@ public static class CliInstall
         }
     }
 
+    /// The first line of an osascript error with folder paths cut out, short enough for the debug log.
+    public static string Brief(string error)
+    {
+        var line = error.Split('\n')[0];
+        line = System.Text.RegularExpressions.Regex.Replace(line, @"/\S+", "<path>");
+        return line.Length > 120 ? line[..120] : line;
+    }
+
     /// `text` as one single-quoted shell word.
     public static string ShellQuote(string text) => "'" + text.Replace("'", "'\\''") + "'";
 
@@ -87,5 +100,5 @@ public static class CliInstall
 
     /// The shell line that links `link` to `cli`, creating the folder first.
     public static string LinkCommand(string cli, string link) =>
-        $"mkdir -p {ShellQuote(Path.GetDirectoryName(link) ?? "/")} && ln -sf {ShellQuote(cli)} {ShellQuote(link)}";
+        $"mkdir -p {ShellQuote(Path.GetDirectoryName(link) ?? "/")} && ln -sfn {ShellQuote(cli)} {ShellQuote(link)}";
 }

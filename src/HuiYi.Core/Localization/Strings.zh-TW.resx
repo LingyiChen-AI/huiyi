@@ -5140,4 +5140,7 @@
   <data name="命令行工具操作失败：{0}" xml:space="preserve">
     <value>命令列工具操作失敗：{0}</value>
   </data>
+  <data name="{0} 已存在，不是 huiyi 命令的链接，没有改动" xml:space="preserve">
+    <value>{0} 已存在，不是 huiyi 指令的連結，未做變更</value>
+  </data>
 </root>

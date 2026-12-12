@@ -36,6 +36,8 @@
   <ItemGroup>
     <!-- The command-line parser, compiled in so it is tested without referencing an executable. -->
     <Compile Include="..\..\src\HuiYi.CommandLine\CliArgs.cs" Link="CliArgs.cs" />
+    <Compile Include="..\..\src\HuiYi.CommandLine\CliRequests.cs" Link="CliRequests.cs" />
+    <Compile Include="..\..\src\HuiYi.CommandLine\ExitException.cs" Link="ExitException.cs" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(HuiYiPlatform)' == 'windows'">

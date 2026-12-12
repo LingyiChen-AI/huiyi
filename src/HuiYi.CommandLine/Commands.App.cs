@@ -13,12 +13,16 @@ internal sealed partial class CliRun
     /// Runs one of the commands that need the app. A write command never touches the data folder itself.
     public async Task<int> RunApp(CancellationToken ct)
     {
-        var (wire, args) = Build();
+        var request = CliRequests.BuildRequest(p, Directory.GetCurrentDirectory());
+        if (p.Command is "notes.generate") TranscriptFormat(["md", "txt", "json"], "md");
+        if (p.Command is "transcribe") TranscriptFormat(TranscribeFormats, "txt");
         var printed = new HashSet<string>();
         var pending = new Dictionary<string, JsonElement>();
         CliMessage? final = null;
         void OnMessage(CliMessage m)
         {
+            // Output closed (`| head`): stop the command instead of reading on.
+            if (StdOut.Closed) throw new OperationCanceledException();
             switch (m.Kind)
             {
                 case "progress": ShowProgress(m); break;
@@ -27,11 +31,24 @@ internal sealed partial class CliRun
                 default: final = m; break;
             }
         }
-        var client = new CliClient(roaming, AppLauncher.For(dataGiven));
-        var code = await client.RunAsync(new CliRequest(wire, args), OnMessage, ct);
+        var launcher = CliRequests.StartsApp(p.Command) ? AppLauncher.For(dataGiven) : null;
+        var client = new CliClient(roaming, launcher);
+        int code;
+        try
+        {
+            code = await client.RunAsync(request, OnMessage, ct);
+        }
+        catch (OperationCanceledException) when (p.Command == "follow" || StdOut.Closed)
+        {
+            // Ctrl-C ends `follow`: what is waiting for its translation is shown first.
+            EndProgress();
+            if (!StdOut.Closed) foreach (var l in pending.Values) PrintLine(l);
+            return 0;
+        }
         EndProgress();
+        if (StdOut.Closed) return 0;
         if (final == null) return code;
-        if (final.Kind == "error") return ReportError(final, code);
+        if (final.Kind == "error") return ReportError(final, code, launcher == null);
         if (p.Command == "follow")
         {
             foreach (var l in pending.Values) PrintLine(l);
@@ -41,10 +58,10 @@ internal sealed partial class CliRun
         return code;
     }
 
-    private int ReportError(CliMessage m, int code)
+    private int ReportError(CliMessage m, int code, bool noLauncher)
     {
         var text = m.Text ?? "failed";
-        if (code == CliExitCodes.Unreachable && text == "HuiYi is not running")
+        if (code == CliExitCodes.Unreachable && text == "HuiYi is not running" && CliRequests.StartsApp(p.Command) && noLauncher)
             text += " and no app was found to start (set HUIYI_APP to its path)";
         Console.Error.WriteLine("huiyi: " + text);
         if (m.Data is { ValueKind: JsonValueKind.Object } d && d.TryGetProperty("candidates", out var list))
@@ -56,111 +73,6 @@ internal sealed partial class CliRun
     private static string Str(JsonElement e, string name) =>
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
             ? v.GetString() ?? "" : "";
-
-    private (string Wire, Dictionary<string, JsonElement> Args) Build()
-    {
-        var a = new Dictionary<string, object?>();
-        var pos = p.Positional;
-        string Need(int i, string what) => i < pos.Count ? pos[i] : throw Usage($"missing {what} (try `huiyi {p.Command} --help`)");
-        string wire = p.Command;
-        switch (p.Command)
-        {
-            case "status": case "stop": break;
-            case "start":
-                if (p.Value("resume") is { } resume) a["id"] = resume;
-                break;
-            case "follow":
-                if (p.Has("from-start")) a["fromStart"] = true;
-                break;
-            case "notes.generate":
-                wire = "notes.generate";
-                a["id"] = Need(0, "meeting id");
-                if (p.Value("template") is { } t) a["template"] = t;
-                if (p.Has("no-wait")) a["noWait"] = true;
-                TranscriptFormat(["md", "txt", "json"], "md");
-                break;
-            case "ask":
-                if (p.Value("group") is { } g)
-                {
-                    a["group"] = g;
-                    a["question"] = Need(0, "question");
-                }
-                else
-                {
-                    a["id"] = Need(0, "meeting id");
-                    a["question"] = Need(1, "question");
-                }
-                break;
-            case "translate":
-                a["text"] = Need(0, "text");
-                a["to"] = p.Value("to") is { } to ? to : null;
-                if (p.Value("from") is { } from) a["from"] = from;
-                break;
-            case "import":
-                a["file"] = MediaSource(Need(0, "file or link"));
-                if (p.Has("keep-audio")) a["keepAudio"] = true;
-                if (p.Value("group") is { } ig) a["group"] = ig;
-                if (p.Value("title") is { } title) a["title"] = title;
-                if (p.Has("notes")) a["notes"] = true;
-                break;
-            case "transcribe":
-                a["file"] = Path.GetFullPath(Need(0, "file"));
-                TranscriptFormat(TranscribeFormats, "txt");
-                break;
-            case "rename":
-                a["id"] = Need(0, "meeting id");
-                a["title"] = string.Join(" ", pos.Skip(1)) is { Length: > 0 } joined ? joined : throw Usage("missing title");
-                break;
-            case "move":
-                a["ids"] = Ids();
-                a["group"] = p.Value("group") is { } mg ? (mg.Equals("none", StringComparison.OrdinalIgnoreCase) ? "" : mg)
-                    : throw Usage("move needs --group G (or --group none)");
-                break;
-            case "archive": case "restore":
-                a["ids"] = Ids();
-                break;
-            case "delete":
-                if (!p.Has("yes")) throw Usage("delete removes meetings and their recordings; add --yes to confirm");
-                a["ids"] = Ids();
-                a["yes"] = true;
-                break;
-            case "todo.done": case "todo.undone":
-                wire = "todo";
-                a["id"] = Need(0, "meeting id");
-                if (!int.TryParse(Need(1, "to-do index"), out var index) || index < 1) throw Usage("INDEX must be a whole number from 1");
-                a["index"] = index;
-                a["done"] = p.Command == "todo.done";
-                break;
-            case "group.create":
-                a["name"] = Need(0, "group name");
-                break;
-            case "group.rename":
-                a["group"] = Need(0, "group");
-                a["name"] = Need(1, "new name");
-                break;
-            case "group.delete":
-                a["group"] = Need(0, "group");
-                break;
-        }
-        var args = a.Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => JsonSerializer.SerializeToElement(kv.Value));
-        return (wire, args);
-    }
-
-    private static ExitException Usage(string message) => new(CliExitCodes.Usage, message);
-
-    private List<string> Ids()
-    {
-        if (p.Positional.Count == 0) throw Usage("missing meeting ids");
-        return p.Positional.ToList();
-    }
-
-    /// A link stays as it is; a file path becomes absolute here, because the app's working folder is not ours.
-    private static string MediaSource(string file)
-    {
-        if (Uri.TryCreate(file, UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttp || u.Scheme == Uri.UriSchemeHttps))
-            return file;
-        return Path.GetFullPath(file);
-    }
 
     private void ShowProgress(CliMessage m)
     {
@@ -258,12 +170,12 @@ internal sealed partial class CliRun
         // The app has just written the notes; show the app's own copy rather than whatever is on disk by now.
         if (d.TryGetProperty("notes", out var n) && n.ValueKind == JsonValueKind.Object)
             s.Notes = n.Deserialize<MeetingNotes>(HuiYi.Json.Options);
-        Console.Out.Write(CliFormat.Notes(s, TranscriptFormat(["md", "txt", "json"], "md")));
+        StdOut.Write(CliFormat.Notes(s, TranscriptFormat(["md", "txt", "json"], "md")));
     }
 
     private void PrintTranscription(JsonElement d)
     {
         var s = d.Deserialize<Session>(HuiYi.Json.Options) ?? new Session();
-        Console.Out.Write(CliFormat.Transcript(s, TranscriptFormat(TranscribeFormats, "txt")));
+        StdOut.Write(CliFormat.Transcript(s, TranscriptFormat(TranscribeFormats, "txt")));
     }
 }

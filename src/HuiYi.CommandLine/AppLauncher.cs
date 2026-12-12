@@ -5,7 +5,8 @@ namespace HuiYi.CommandLine;
 /// Starts the app in the background when a write command finds it not running.
 internal static class AppLauncher
 {
-    /// How to start the app, or null when there is nothing to start (the tool then fails at once with exit 3).
+    /// How to start the app, or null when there is nothing to start (the tool then fails at once with exit 3). Only the
+    /// commands that need the app to do work call this (see CliRequests.StartsApp): `status`, `stop` and `follow` never start it.
     /// HUIYI_APP overrides the default location: an .app bundle, a .dll of a dev build, or an executable.
     public static Func<Task>? For(string? dataFolder)
     {
@@ -49,14 +50,29 @@ internal static class AppLauncher
         }
     }
 
+    /// Starts `file` and does not wait for it (except `open`, which returns at once). On Unix the child is started through
+    /// the shell with its streams sent to nowhere, so it neither shares our terminal nor depends on pipes we would not read.
     private static void Run(string file, List<string> args, bool waitForExit)
     {
-        var info = new ProcessStartInfo(file) { UseShellExecute = false, CreateNoWindow = true };
-        // The app must outlive this tool and not share its terminal.
-        info.RedirectStandardInput = info.RedirectStandardOutput = info.RedirectStandardError = !waitForExit;
-        foreach (var a in args) info.ArgumentList.Add(a);
+        var info = new ProcessStartInfo(waitForExit || OperatingSystem.IsWindows() ? file : "/bin/sh")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        if (waitForExit || OperatingSystem.IsWindows())
+        {
+            foreach (var a in args) info.ArgumentList.Add(a);
+        }
+        else
+        {
+            info.ArgumentList.Add("-c");
+            info.ArgumentList.Add("\"$0\" \"$@\" >/dev/null 2>&1 </dev/null &");
+            info.ArgumentList.Add(file);
+            foreach (var a in args) info.ArgumentList.Add(a);
+        }
         using var p = Process.Start(info) ?? throw new InvalidOperationException($"could not run {file}");
-        if (!waitForExit) return;
+        // A direct Windows start is the app itself: do not wait for it. `open` and the shell return at once.
+        if (!waitForExit && OperatingSystem.IsWindows()) return;
         p.WaitForExit(10_000);
         if (p.HasExited && p.ExitCode != 0) throw new InvalidOperationException($"{file} exited with {p.ExitCode}");
     }

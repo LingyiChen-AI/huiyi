@@ -12,7 +12,7 @@ internal sealed partial class CliRun(CliParsed p, string roaming, string? dataGi
     private CliQuery Query => query ??= new CliQuery(roaming);
     private bool AsJson => p.Has("json");
 
-    private static void Out(string text) => Console.Out.WriteLine(text);
+    private static void Out(string text) => StdOut.Line(text);
 
     private static string Time(DateTime t) =>
         t.ToLocalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
@@ -151,7 +151,7 @@ internal sealed partial class CliRun(CliParsed p, string roaming, string? dataGi
     {
         var s = Meeting(NeedPositional(0, "meeting id"));
         var format = TranscriptFormat(["md", "txt", "srt", "vtt", "json"], "txt");
-        Console.Out.Write(CliFormat.Transcript(s, format));
+        StdOut.Write(CliFormat.Transcript(s, format));
         return 0;
     }
 
@@ -160,7 +160,7 @@ internal sealed partial class CliRun(CliParsed p, string roaming, string? dataGi
         var s = Meeting(NeedPositional(0, "meeting id"));
         var format = TranscriptFormat(["md", "txt", "json"], "md");
         if (s.Notes is not { IsEmpty: false }) throw new ExitException(CliExitCodes.NotFound, $"meeting {s.Id} has no notes yet");
-        Console.Out.Write(CliFormat.Notes(s, format));
+        StdOut.Write(CliFormat.Notes(s, format));
         return 0;
     }
 

@@ -3,6 +3,7 @@ namespace HuiYi.CommandLine;
 /// The usage text, in English.
 internal static class Help
 {
+    /// The overview printed by `huiyi help`.
     public const string General = """
         huiyi - the HuiYi command line
 
@@ -68,6 +69,7 @@ internal static class Help
         ["group.create"] = "group create NAME", ["group.rename"] = "group rename G NAME", ["group.delete"] = "group delete G",
     };
 
+    /// The usage of one command (`list`, `notes.generate`), or the overview when the name is unknown.
     public static string For(string command) =>
         Commands.TryGetValue(command, out var text) ? "Usage: huiyi " + text : General;
 }

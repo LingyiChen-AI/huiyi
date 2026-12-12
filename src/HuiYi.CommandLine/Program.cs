@@ -3,12 +3,7 @@ using System.Text;
 
 namespace HuiYi.CommandLine;
 
-/// A command that ends with an exit code and a one-line reason on stderr.
-internal sealed class ExitException(int code, string message) : Exception(message)
-{
-    public int Code { get; } = code;
-}
-
+/// The `huiyi` entry point: parses the line, then runs a read command on the data folder or an app command over the channel.
 internal static class Program
 {
     private static readonly HashSet<string> ReadCommands = new(StringComparer.Ordinal)
@@ -22,6 +17,7 @@ internal static class Program
         "archive", "restore", "delete", "todo.done", "todo.undone", "group.create", "group.rename", "group.delete",
     };
 
+    /// Runs the tool and returns its exit code (0 ok, 1 failed, 2 usage, 3 app not reachable, 4 not found).
     public static async Task<int> Main(string[] args)
     {
         try { Console.OutputEncoding = new UTF8Encoding(false); }
@@ -31,22 +27,28 @@ internal static class Program
         var p = CliArgs.Parse(args);
         if (p.Error != null) return Fail(CliExitCodes.Usage, p.Error + " (try `huiyi help`)");
         if (p.Command == "version" || (p.Command == "" && p.Has("version"))) return Version();
-        if (p.Command is "help" or "")
+        if (p.Command == "help" || (p.Command == "" && p.Has("help")))
         {
-            var topic = p.Positional.Count > 0 ? p.Positional[0] : "";
-            Console.Out.WriteLine(Help.For(topic));
-            return p.Command == "" && !p.Has("help") ? CliExitCodes.Usage : 0;
+            StdOut.Line(Help.For(HelpTopic(p)));
+            return 0;
+        }
+        if (p.Command == "")
+        {
+            Console.Error.WriteLine(Help.General);
+            return CliExitCodes.Usage;
         }
         var known = ReadCommands.Contains(p.Command) || AppCommands.Contains(p.Command);
         if (!known) return Fail(CliExitCodes.Usage, $"unknown command '{p.Command}' (try `huiyi help`)");
         if (p.Has("help"))
         {
-            Console.Out.WriteLine(Help.For(p.Command));
+            StdOut.Line(Help.For(p.Command));
             return 0;
         }
         var roaming = CliPaths.Roaming(p.Value("data"));
         Paths.Roaming = roaming;
-        var cli = new CliRun(p, roaming, p.Value("data") is { } d ? Path.GetFullPath(d) : null);
+        // The app that is started must use the same folder: it only reads --data, not HUIYI_DATA.
+        var explicitFolder = p.Value("data") != null || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("HUIYI_DATA"));
+        var run = new CliRun(p, roaming, explicitFolder ? roaming : null);
         using var cts = new CancellationTokenSource();
         Console.CancelKeyPress += (_, e) =>
         {
@@ -55,7 +57,8 @@ internal static class Program
         };
         try
         {
-            return ReadCommands.Contains(p.Command) ? cli.RunRead() : await cli.RunApp(cts.Token);
+            var code = ReadCommands.Contains(p.Command) ? run.RunRead() : await run.RunApp(cts.Token);
+            return StdOut.Closed ? 0 : code;
         }
         catch (ExitException e)
         {
@@ -63,18 +66,21 @@ internal static class Program
         }
         catch (OperationCanceledException)
         {
-            return p.Command == "follow" ? 0 : CliExitCodes.Failed;
+            return p.Command == "follow" || StdOut.Closed ? 0 : CliExitCodes.Failed;
         }
-        catch (IOException e) when (ReadCommands.Contains(p.Command) && e.Message.Contains("pipe", StringComparison.OrdinalIgnoreCase))
-        {
-            return 0;
-        }
+    }
+
+    /// `help notes generate` asks about the two-word command; `help list` about one word.
+    private static string HelpTopic(CliParsed p)
+    {
+        if (p.Positional.Count >= 2) return p.Positional[0] + "." + p.Positional[1];
+        return p.Positional.Count == 1 ? p.Positional[0] : "";
     }
 
     private static int Version()
     {
         var v = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0";
-        Console.Out.WriteLine("huiyi " + v.Split('+')[0]);
+        StdOut.Line("huiyi " + v.Split('+')[0]);
         return 0;
     }
 
@@ -83,13 +89,4 @@ internal static class Program
         Console.Error.WriteLine("huiyi: " + message);
         return code;
     }
-}
-
-/// Exit codes of the tool, the same numbers as the channel's.
-internal static class CliExitCodes
-{
-    public const int Failed = 1;
-    public const int Usage = 2;
-    public const int Unreachable = 3;
-    public const int NotFound = 4;
 }

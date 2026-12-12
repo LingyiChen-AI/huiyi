@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using HuiYi.Cli;
 
 namespace HuiYi.CommandLine;
 
@@ -24,9 +25,8 @@ internal static class AppLauncher
         if (self == null) return null;
         if (OperatingSystem.IsMacOS())
         {
-            var bundle = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(self)));
-            return bundle != null && bundle.EndsWith(".app", StringComparison.OrdinalIgnoreCase) && Directory.Exists(bundle)
-                ? bundle : null;
+            // Usually started through a symlink (/usr/local/bin/huiyi): the bundle is around the real file.
+            return CliInstall.BundleOf(self);
         }
         var exe = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(self) ?? "", "..", "HuiYi.exe"));
         return File.Exists(exe) ? exe : null;

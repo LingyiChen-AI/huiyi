@@ -19,7 +19,7 @@ public sealed class CliServer : IAsyncDisposable
     private static readonly TimeSpan RetryPause = TimeSpan.FromSeconds(1);
 
     private readonly CliCommands commands;
-    private readonly string channel;
+    private readonly string pipeName;
     private readonly CancellationTokenSource shutdown = new();
     private readonly object gate = new();
     private readonly HashSet<Stream> pipes = [];
@@ -31,7 +31,7 @@ public sealed class CliServer : IAsyncDisposable
     public CliServer(ICliApp app, string? roamingFolder = null)
     {
         commands = new CliCommands(app);
-        channel = CliProtocol.ChannelName(roamingFolder ?? Paths.Roaming);
+        pipeName = CliProtocol.PipeName(roamingFolder ?? Paths.Roaming);
     }
 
     /// Starts accepting connections. Calling it again does nothing.
@@ -51,8 +51,12 @@ public sealed class CliServer : IAsyncDisposable
             NamedPipeServerStream? pipe = null;
             try
             {
-                pipe = new NamedPipeServerStream(channel, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances,
+                CliProtocol.PrepareChannel(pipeName);
+                // CurrentUserOnly: on the Mac .NET also checks the connecting process's user id (getpeereid) and
+                // refuses anyone else, on top of the owner-only folder and socket.
+                pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances,
                     PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                CliProtocol.LockChannel(pipeName);
                 if (!Track(pipe)) return;
                 await pipe.WaitForConnectionAsync(ct);
             }

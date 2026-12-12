@@ -30,6 +30,43 @@ public sealed class CliClientTests : IDisposable
     }
 
     [Fact]
+    public void SocketPathDoesNotDependOnTheTempFolder()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var path = CliProtocol.PipeName("/Users/x/HuiYi", "/Users/x");
+        Assert.StartsWith("/Users/x/", path);
+        Assert.EndsWith(CliProtocol.ChannelName("/Users/x/HuiYi") + ".sock", path);
+        // A home too deep for a socket address falls back to a per-user folder under /tmp.
+        var deep = CliProtocol.PipeName("/Users/x/HuiYi", "/" + new string('h', 90));
+        Assert.Matches(@"^/tmp/huiyi-\d+/huiyi-[0-9a-f]{16}\.sock$", deep);
+    }
+
+    [Fact]
+    public async Task ConnectsWhenTheToolSeesAnotherTempFolder()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var before = Environment.GetEnvironmentVariable("TMPDIR");
+        var other = Directory.CreateTempSubdirectory("HuiYi-tmpdir-").FullName;
+        await using var server = new CliServer(app, app.Roaming);
+        try
+        {
+            server.Start();
+            // The app came from LaunchServices, the tool from an SSH shell or a sandbox with its own TMPDIR.
+            Environment.SetEnvironmentVariable("TMPDIR", other + "/");
+            var code = await new CliClient(app.Roaming, null) { ConnectTimeout = TimeSpan.FromSeconds(5) }
+                .RunAsync(Request("status", new { }), _ => { }, timeout.Token);
+            Assert.Equal(0, code);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("TMPDIR", before);
+            // Not recursive: a test running meanwhile may have made its own temp folder in there.
+            try { Directory.Delete(other); }
+            catch (IOException) { }
+        }
+    }
+
+    [Fact]
     public async Task StartsAppWhenChannelMissing()
     {
         await using var server = new CliServer(app, app.Roaming);

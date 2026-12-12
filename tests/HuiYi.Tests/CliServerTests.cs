@@ -103,7 +103,7 @@ public sealed class CliServerTests : IAsyncLifetime
     /// returns the one message that comes back.
     private async Task<CliMessage?> Raw(byte[] request)
     {
-        await using var pipe = new NamedPipeClientStream(".", CliProtocol.ChannelName(app.Roaming), PipeDirection.InOut,
+        await using var pipe = new NamedPipeClientStream(".", CliProtocol.PipeName(app.Roaming), PipeDirection.InOut,
             PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
         await pipe.ConnectAsync(timeout.Token);
         var writing = Task.Run(async () =>

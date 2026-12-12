@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -46,6 +47,12 @@ public static class CliExit
 /// only, one request per connection, one UTF-8 JSON object per line in each direction.
 public static class CliProtocol
 {
+    /// The longest socket path a Mac accepts (sun_path holds 104 bytes with the terminating zero; Linux allows 108).
+    private const int MaxSocketPathBytes = 103;
+
+    /// The owner-only modes of the socket's folder and of the socket itself.
+    private const UnixFileMode FolderMode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+    private const UnixFileMode SocketMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
     /// UTF-8 without a byte order mark: a BOM at the start of the first line would break its JSON.
     public static readonly UTF8Encoding Utf8 = new(false);
 
@@ -58,13 +65,60 @@ public static class CliProtocol
 
     /// The channel of one data folder: `huiyi-` and the first 16 hex digits of the SHA-256 of the lower-cased full path,
     /// so two copies of the app with different data folders never answer each other's tool. It stays short because a
-    /// Unix domain socket path (under the temp folder) is limited to about 104 characters.
+    /// Unix domain socket path (see PipeName) is limited to about 104 characters.
     public static string ChannelName(string roamingFolder)
     {
         var full = Path.GetFullPath(roamingFolder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(full.ToLowerInvariant()));
         return "huiyi-" + Convert.ToHexString(hash)[..16].ToLowerInvariant();
     }
+
+    /// What both ends pass to NamedPipeServerStream / NamedPipeClientStream for one data folder. On Windows the channel
+    /// name. Elsewhere an absolute socket path, which .NET uses as it is: by default it would put the socket in the temp
+    /// folder ($TMPDIR), and an app started by the Mac's LaunchServices and a tool in an SSH shell or a sandbox see
+    /// different ones and never meet. The path is `~/Library/Caches/HuiYi/<channel>.sock` on the Mac and
+    /// `~/.cache/HuiYi/<channel>.sock` elsewhere; when the home folder is so deep the path won't fit a socket address,
+    /// `/tmp/huiyi-<uid>/<channel>.sock`.
+    public static string PipeName(string roamingFolder) =>
+        PipeName(roamingFolder, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+
+    /// PipeName with the home folder given, for tests.
+    internal static string PipeName(string roamingFolder, string home)
+    {
+        var channel = ChannelName(roamingFolder);
+        if (OperatingSystem.IsWindows()) return channel;
+        var folder = OperatingSystem.IsMacOS()
+            ? Path.Combine(home, "Library", "Caches", "HuiYi")
+            : Path.Combine(home, ".cache", "HuiYi");
+        var path = Path.Combine(folder, channel + ".sock");
+        if (Path.IsPathRooted(home) && Encoding.UTF8.GetByteCount(path) <= MaxSocketPathBytes) return path;
+        return Path.Combine("/tmp", $"huiyi-{geteuid()}", channel + ".sock");
+    }
+
+    /// The app's side, before it opens the channel: makes the socket's folder, owner-only (0700). An existing folder must
+    /// be a real folder this user owns: changing its mode only works for the owner, so a folder someone else made under
+    /// /tmp makes this throw UnauthorizedAccessException and the app keeps retrying instead of listening there. Nothing
+    /// to do on Windows, where the pipe has no file.
+    public static void PrepareChannel(string pipeName)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var folder = Path.GetDirectoryName(pipeName)!;
+        var info = Directory.CreateDirectory(folder, FolderMode);
+        if (info.LinkTarget != null) throw new UnauthorizedAccessException("the channel folder is a link");
+        File.SetUnixFileMode(folder, FolderMode);
+    }
+
+    /// The app's side, once the socket exists: owner-only read and write (0600). .NET leaves it at the umask's mode;
+    /// the folder already keeps others out, this is a second fence. A failure changes nothing that matters.
+    public static void LockChannel(string pipeName)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        try { File.SetUnixFileMode(pipeName, SocketMode); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    [DllImport("libc")]
+    private static extern uint geteuid();
 
     /// A value as message data, written the way meetings are saved (camelCase, UTC dates, enum names).
     public static JsonElement? ToData(object? value) => value switch

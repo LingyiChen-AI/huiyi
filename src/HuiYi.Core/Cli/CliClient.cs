@@ -6,7 +6,7 @@ namespace HuiYi.Cli;
 /// sends one request and hands every message back until the final `result` or `error`.
 public sealed class CliClient(string roamingFolder, Func<Task>? launchApp)
 {
-    private readonly string channel = CliProtocol.ChannelName(roamingFolder);
+    private readonly string pipeName = CliProtocol.PipeName(roamingFolder);
 
     /// How long to wait for a running app to answer before trying to start it.
     internal TimeSpan ConnectTimeout { get; init; } = TimeSpan.FromSeconds(1);
@@ -82,7 +82,9 @@ public sealed class CliClient(string roamingFolder, Func<Task>? launchApp)
         {
             var left = deadline - DateTime.UtcNow;
             if (left <= TimeSpan.Zero) return null;
-            var pipe = new NamedPipeClientStream(".", channel, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+            // CurrentUserOnly: .NET refuses an app (or impostor) running as another user.
+            var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut,
+                PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
             try
             {
                 await pipe.ConnectAsync((int)Math.Ceiling(left.TotalMilliseconds), ct);

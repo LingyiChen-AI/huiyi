@@ -82,6 +82,14 @@ public static class MediaImport
         token.ThrowIfCancellationRequested();
         if (failure != null) throw new InvalidOperationException(failure);
         if (result.Lines.Count == 0) throw new MediaImportException(MediaFailure.NoSpeech);
+        if (prints != null)
+        {
+            var vectors = new Dictionary<string, float[]>();
+            foreach (var voice in result.Lines.Where(l => l.Voice != null).Select(l => l.Voice!.Value).Distinct())
+                if (tagger.CentroidOf(voice) is { Length: > 0 } vec)
+                    vectors[voice.ToString()] = vec;
+            if (vectors.Count > 0) result.VoiceVectors = vectors;
+        }
         // File sources append ~2 s of trailing silence for VAD flush; prefer actual decoded length over header estimate.
         var lastSegmentEnd = result.Lines.Max(l => l.End ?? l.T);
         var actualDuration = ResolveImportedDuration(estimatedDuration, engine.FedSeconds, lastSegmentEnd);

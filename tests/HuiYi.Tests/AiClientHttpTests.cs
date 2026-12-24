@@ -108,8 +108,8 @@ public sealed class AiClientHttpTests : IDisposable
         {
             var messages = request.Body["messages"]!.AsArray();
             Assert.Equal("system", messages[0]!["role"]!.GetValue<string>());
-            Assert.Contains("Subtitle: Hello", messages[0]!["content"]!.GetValue<string>());
-            Assert.Equal("Translate.", messages[1]!["content"]!.GetValue<string>());
+            Assert.Equal("user", messages[1]!["role"]!.GetValue<string>());
+            Assert.Contains("Hello", messages[1]!["content"]!.GetValue<string>());
         });
     }
 

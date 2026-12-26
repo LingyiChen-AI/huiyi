@@ -893,7 +893,7 @@ public sealed partial class AppModel
             try { Routing.Apply(); }
             catch (Exception e) { Log.Debug($"routing: {e.Message}"); }
         }
-        var key = Settings.SpeakKey == SpeakKey.RightAlt ? Native.VK_RMENU : Native.VK_RCONTROL;
+        var key = SpeakKeys.WindowsVk(Settings.SpeakKey);
         if (!Settings.SpeakEnabled)
         {
             keyWatch?.Dispose();

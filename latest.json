@@ -1,0 +1,26 @@
+{
+  "tag_name": "v0.8.11",
+  "html_url": "https://github.com/LingyiChen-AI/huiyi/releases/tag/v0.8.11",
+  "draft": false,
+  "prerelease": false,
+  "body": "## 逐字稿筛选、实时面板排序复制与同传快捷键扩展 ✨\n\n- ✨ **逐字稿新增独立筛选与搜索工具栏（回应 #97，Windows）。**\n  - 支持按发言人筛选、关键词高亮搜索、`只看命中` 过滤、命中句数统计与一键清除，筛选结果不影响导出与校对编辑。\n- ✨ **实时面板支持「最新在前 / 时间顺序」切换与快捷复制（回应 #92，Windows）。**\n  - 标题栏新增排序切换按钮（记忆偏好），选择「最新在前」时最新句与草稿置顶；每句支持悬停复制按钮与右键复制原文/译文/全部（全程保持不抢焦点）。\n- ✨ **同声传译按住说话键扩展支持 `F1`–`F12` 自定义（回应 #95，Windows）。**\n  - 可在「设置 › 同声传译」下拉选择 `右 Ctrl` / `右 Alt` / `F1`–`F12`，避开与语音输入法快捷键冲突。\n\n## 下载\n\n- **HuiYi-Setup.exe**：Windows 安装包，可以选安装位置，之后会自动更新\n- **HuiYi.App-win-Portable.zip**：Windows 免安装版，解压即用，也会自动更新\n- **HuiYi-mac-arm64.dmg**：Mac 版（Apple 芯片，macOS 14.2+），之后会自动更新\n- **HuiYi-mac-x64.dmg**：Mac 版（Intel 芯片，macOS 14.2+），之后会自动更新\n- **HuiYi-Android-arm64.apk**：安卓手机安装包（Android 8.0+，主流 arm64 机型）\n- **HuiYi-Android-x64.apk**：安卓 x86_64 模拟器 / 设备安装包\n\n---\n\n## 完整改动\n\n<details>\n<summary>查看全部提交</summary>\n\n* chore: 发布 0.8.11 ([80e3f04](https://github.com/LingyiChen-AI/huiyi/commit/80e3f045534be593b5bf1c756ca8f73638a332b6))\n* feat: 逐字稿支持按发言人筛选与独立关键词只看命中 ([5051b3b](https://github.com/LingyiChen-AI/huiyi/commit/5051b3b52c59aad05f7bf3467775acd51334714b))\n* feat: 实时面板支持最新在前排序与悬停右键复制 ([965cc81](https://github.com/LingyiChen-AI/huiyi/commit/965cc81be001770ab0d75fcf088dce77d2de7b6e))\n* feat: 同声传译支持自定义功能键并记录实时面板排序偏好 ([f8f9007](https://github.com/LingyiChen-AI/huiyi/commit/f8f90072c3281c3b3299fd37d76a01bf321bf16b))\n\n</details>\n\n完整对比：https://github.com/LingyiChen-AI/huiyi/compare/v0.8.10...v0.8.11\r\n",
+  "mirrors": [
+    "https://hk.gh-proxy.org/",
+    "https://gh-proxy.com/",
+    "https://ghfast.top/"
+  ],
+  "assets": [
+    {
+      "name": "HuiYi-Android-arm64.apk",
+      "browser_download_url": "https://github.com/LingyiChen-AI/huiyi/releases/download/v0.8.11/HuiYi-Android-arm64.apk",
+      "size": 27756834,
+      "sha256": "1d9e9b812f8a2e4fe3192f2934410cb35d112bd967d17488b5b4f8a756aa9195"
+    },
+    {
+      "name": "HuiYi-Android-x64.apk",
+      "browser_download_url": "https://github.com/LingyiChen-AI/huiyi/releases/download/v0.8.11/HuiYi-Android-x64.apk",
+      "size": 29313047,
+      "sha256": "0f032236c28f21084f714679e8d1d0a03ab993bf5947da713d01f2fc4e75dcb6"
+    }
+  ]
+}

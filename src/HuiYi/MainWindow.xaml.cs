@@ -14,6 +14,9 @@ public partial class MainWindow : Window
 {
     private readonly AppModel model;
     private readonly ObservableCollection<LineVM> lines = [];
+    private readonly ObservableCollection<LineVM> visibleLines = [];
+    private bool fillingLineSpeakers;
+    private string lineSpeakerFilter = "";
     private string? selected;
     private string? revealedLiveId;
     private bool refreshingList;
@@ -235,12 +238,18 @@ public partial class MainWindow : Window
         UserNotesSavedHint.Foreground = Theme.Grey2;
         UiText.Set(UserNotesSavedHint, "Text", () => L.T("AI 整理纪要时会优先纳入"));
         UiText.Set(MetaText, "Text", () => L.F("{0:yyyy年M月d日 HH:mm} · 时长 {1} · {2} 句{3}", s.StartedAt.ToLocalTime(), Minutes(s), s.Lines.Count, (s.Id == model.LiveSessionId ? " · 正在记录" : "")) + LibraryMeta(s.Id));
-        if (switched) lines.Clear();
+        if (switched)
+        {
+            lines.Clear();
+            ResetLineFilterUi();
+        }
         var displayMode = model.SpeakerDisplayFor(s);
         if (model.Store.Snapshot(id) is { } snap)
         {
             RenderAudioSection(snap);
             LineVM.Sync(lines, snap, displayMode: displayMode, canReplay: currentAudioPath != null);
+            RenderLineSpeakerFilter();
+            ApplyLineFilter();
             RenderSpeakers(snap);
             RenderSnapshots(snap);
             RenderCleaned(snap);
@@ -733,6 +742,106 @@ public partial class MainWindow : Window
         SpeakerDisplayMode.NumberOnly => L.T("仅编号（匿名）"),
         _ => L.T("仅姓名"),
     };
+
+    private void ResetLineFilterUi()
+    {
+        fillingLineSpeakers = true;
+        lineSpeakerFilter = "";
+        LineSearchBox.Text = "";
+        LineMatchOnlyBox.IsChecked = false;
+        LineSpeakerFilterBox.SelectedIndex = 0;
+        fillingLineSpeakers = false;
+    }
+
+    private void RenderLineSpeakerFilter()
+    {
+        if (LineSpeakerFilterBox.IsDropDownOpen) return;
+        var current = lineSpeakerFilter;
+        fillingLineSpeakers = true;
+        LineSpeakerFilterBox.Items.Clear();
+        var allItem = new ComboBoxItem { Content = L.T("全部发言人"), Tag = "" };
+        LineSpeakerFilterBox.Items.Add(allItem);
+        ComboBoxItem? match = allItem;
+        foreach (var who in lines.Select(l => l.Who).Where(w => !string.IsNullOrWhiteSpace(w)).Distinct(StringComparer.Ordinal))
+        {
+            var item = new ComboBoxItem { Content = who, Tag = who };
+            LineSpeakerFilterBox.Items.Add(item);
+            if (string.Equals(who, current, StringComparison.Ordinal)) match = item;
+        }
+        LineSpeakerFilterBox.SelectedItem = match;
+        if (match == allItem) lineSpeakerFilter = "";
+        fillingLineSpeakers = false;
+    }
+
+    private void LineFilter_Changed(object sender, RoutedEventArgs e)
+    {
+        if (fillingLineSpeakers) return;
+        lineSpeakerFilter = (LineSpeakerFilterBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
+        ApplyLineFilter();
+    }
+
+    private void LineFilterClear_Click(object sender, RoutedEventArgs e)
+    {
+        ResetLineFilterUi();
+        ApplyLineFilter();
+    }
+
+    private void ApplyLineFilter()
+    {
+        var who = lineSpeakerFilter;
+        var q = LineSearchBox.Text.Trim();
+        var matchOnly = LineMatchOnlyBox.IsChecked == true;
+        var filteringRows = who.Length > 0 || (matchOnly && q.Length > 0);
+        var hasAnyFilter = who.Length > 0 || q.Length > 0 || matchOnly;
+
+        if (!filteringRows)
+        {
+            if (!ReferenceEquals(LinesList.ItemsSource, lines)) LinesList.ItemsSource = lines;
+        }
+        else
+        {
+            visibleLines.Clear();
+            foreach (var vm in lines)
+            {
+                if (who.Length > 0 && !string.Equals(vm.Who, who, StringComparison.Ordinal)) continue;
+                if (matchOnly && q.Length > 0)
+                {
+                    var hitSrc = vm.Src.Contains(q, StringComparison.OrdinalIgnoreCase);
+                    var hitDst = vm.DstVisibility == Visibility.Visible && (vm.Dst?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false);
+                    if (!hitSrc && !hitDst) continue;
+                }
+                visibleLines.Add(vm);
+            }
+            if (!ReferenceEquals(LinesList.ItemsSource, visibleLines)) LinesList.ItemsSource = visibleLines;
+        }
+
+        if (hasAnyFilter)
+        {
+            var matched = q.Length > 0
+                ? (filteringRows ? visibleLines : lines).Count(vm =>
+                    vm.Src.Contains(q, StringComparison.OrdinalIgnoreCase)
+                    || (vm.DstVisibility == Visibility.Visible && (vm.Dst?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)))
+                : (filteringRows ? visibleLines.Count : lines.Count);
+            LineFilterStatus.Text = q.Length > 0 && !matchOnly
+                ? L.F("命中 {0} / {1} 句", matched, lines.Count)
+                : L.F("已筛选 {0} / {1} 句", filteringRows ? visibleLines.Count : lines.Count, lines.Count);
+            LineFilterStatus.Visibility = Visibility.Visible;
+            LineFilterClearBtn.Visibility = Visibility.Visible;
+            LinesToolbarHint.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            LineFilterStatus.Visibility = Visibility.Collapsed;
+            LineFilterClearBtn.Visibility = Visibility.Collapsed;
+            LinesToolbarHint.Visibility = Visibility.Visible;
+        }
+
+        var highlightQuery = q.Length > 0 ? q : SearchBox.Text.Trim();
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+        {
+            foreach (var box in SelectableText.Descendants(LinesList)) box.Highlight(highlightQuery);
+        }));
+    }
 
     private void RenderSpeakerDisplayBox(Session s)
     {

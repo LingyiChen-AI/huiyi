@@ -389,9 +389,20 @@
                             <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceRaised}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="18,8">
                                 <DockPanel>
                                     <Button x:Name="InsertLinesBtn" DockPanel.Dock="Right" Content="{local:Loc Key='＋ 补录内容'}" Style="{StaticResource GhostBtn}" FontSize="12" Padding="8,3"
-                                            Foreground="{DynamicResource Primary}" Click="InsertLines_Click" ToolTip="{local:Loc Key='手工插入或按「发言人: 内容」样板批量补录遗漏的会议内容'}"/>
-                                    <TextBlock x:Name="LinesToolbarHint" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource Faint}"
-                                               Text="{local:Loc Key='点击任意一句右侧 ✎ 可编辑，或点右侧「补录内容」插入缺失片段'}"/>
+                                            VerticalAlignment="Center" Foreground="{DynamicResource Primary}" Click="InsertLines_Click" ToolTip="{local:Loc Key='手工插入或按「发言人: 内容」样板批量补录遗漏的会议内容'}"/>
+                                    <WrapPanel VerticalAlignment="Center">
+                                        <ComboBox x:Name="LineSpeakerFilterBox" MinWidth="118" MaxWidth="180" Height="26" FontSize="12" Margin="0,0,8,0"
+                                                  SelectionChanged="LineFilter_Changed" ToolTip="{local:Loc Key='按发言人筛选逐字稿'}"/>
+                                        <TextBox x:Name="LineSearchBox" Style="{StaticResource Field}" Width="160" Height="26" Padding="8,3" FontSize="12" Margin="0,0,8,0"
+                                                 Tag="{local:Loc Key='搜逐字稿…'}" TextChanged="LineFilter_Changed" VerticalContentAlignment="Center"/>
+                                        <CheckBox x:Name="LineMatchOnlyBox" Content="{local:Loc Key='只看命中'}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                  Checked="LineFilter_Changed" Unchecked="LineFilter_Changed"/>
+                                        <TextBlock x:Name="LineFilterStatus" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,0,8,0" Visibility="Collapsed"/>
+                                        <Button x:Name="LineFilterClearBtn" Content="{local:Loc Key='清除'}" Style="{StaticResource GhostBtn}" FontSize="11.5" Padding="6,2"
+                                                VerticalAlignment="Center" Foreground="{DynamicResource Primary}" Click="LineFilterClear_Click" Visibility="Collapsed"/>
+                                        <TextBlock x:Name="LinesToolbarHint" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource Faint}" Margin="6,0,0,0"
+                                                   Text="{local:Loc Key='点击任意一句右侧 ✎ 可编辑'}"/>
+                                    </WrapPanel>
                                 </DockPanel>
                             </Border>
                             <Border x:Name="AudioReplayBar" DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceRaised}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"

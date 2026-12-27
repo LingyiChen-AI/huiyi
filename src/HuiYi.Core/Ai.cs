@@ -367,7 +367,7 @@ public sealed class AiClient
 
     private static void ApplyCustomHeaders(HttpRequestMessage req, AiProvider p)
     {
-        foreach (var (name, value) in AiProvider.ParseHeaders(p.CustomHeaders))
+        foreach (var (name, value) in AiProvider.ParseHeaders($"{p.Info.Headers}\n{p.CustomHeaders}"))
         {
             req.Headers.Remove(name);
             req.Headers.TryAddWithoutValidation(name, value);

@@ -274,6 +274,31 @@ public sealed class AiClientHttpTests : IDisposable
     }
 
     [Fact]
+    public async Task PresetHeaders_GoToTheirOwnPlatformOnlyAndUserHeadersWin()
+    {
+        var titles = new List<(string Host, string? Title)>();
+        using var http = AiClient.CreateDefaultHttpClient(new StubHandler(req =>
+        {
+            var title = req.Headers.TryGetValues("X-Title", out var values) ? string.Join(",", values) : null;
+            titles.Add((req.RequestUri!.Host, title));
+            return JsonResponse(HttpStatusCode.OK, """{"data":[{"id":"demo-model"}]}""");
+        }));
+
+        var provider = ProviderPreset.Find("trustedrouter").Create();
+        await AiClient.ListModels(provider, http);
+        provider.CustomHeaders = "X-Title: mine";
+        await AiClient.ListModels(provider, http);
+        await AiClient.ListModels(ProviderPreset.Find("openrouter").Create(), http);
+
+        Assert.Equal(
+        [
+            ("api.trustedrouter.com", "HuiYi"),
+            ("api.trustedrouter.com", "mine"),
+            ("openrouter.ai", null),
+        ], titles);
+    }
+
+    [Fact]
     public async Task Check_On400UnsupportedTemperature_RetriesWithoutTemperatureAndCachesModel()
     {
         var bodies = new List<string>();

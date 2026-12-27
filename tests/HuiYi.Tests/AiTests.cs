@@ -150,6 +150,7 @@ public sealed class AiTests : IDisposable
     [InlineData("deepseek", "thinking")]
     [InlineData("ucloud", "thinking")]
     [InlineData("siliconflow", "enable_thinking")]
+    [InlineData("trustedrouter", null)]
     [InlineData("custom", null)]
     public async Task SendsOnlyThePlatformsOwnThinkingSwitch(string preset, string? param)
     {

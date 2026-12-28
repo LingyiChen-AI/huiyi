@@ -141,7 +141,7 @@ public sealed record ProviderPreset(
             Hint: "填好 key 后点「获取模型列表」"),
         // /models here is public too (no 401 without a key) and lists chat models only.
         new("martllm", "MartLLM", "https://api.martllm.com/v1", [],
-            "https://martllm.com/signup?ref=agent:huiyi&next=/dashboard/keys",
+            "https://martllm.com/dashboard/keys",
             Hint: "填好 key 后点「获取模型列表」"),
         new("ollama", "本地 Ollama", "http://localhost:11434/v1", [], "https://ollama.com/download",
             KeyOptional: true, DefaultApiPath: "/v1",

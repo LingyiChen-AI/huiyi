@@ -64,7 +64,6 @@ public sealed class AiProvider
 /// A platform we know: where its OpenAI-compatible API lives, models worth suggesting, and the few
 /// request details that differ (how to turn deep thinking off, how fast requests may start).
 /// Suggested models are a starting point; 获取模型列表 asks the platform itself.
-/// Headers (same format as AiProvider.CustomHeaders) go to that platform only; the user's own win.
 public sealed record ProviderPreset(
     string Id,
     string Name,
@@ -75,8 +74,7 @@ public sealed record ProviderPreset(
     double Spacing = 0.25,
     bool KeyOptional = false,
     string? Hint = null,
-    string? DefaultApiPath = null,
-    string? Headers = null)
+    string? DefaultApiPath = null)
 {
     /// Ling's gateway answers fact-like prompts with a search essay; its replies are checked for that.
     public bool ChecksHijack => Id == "ling";
@@ -139,8 +137,8 @@ public sealed record ProviderPreset(
             Hint: "填好 key 后点「获取模型列表」"),
         // /models here is public (no 401 without a key) and also lists image, speech and embedding models.
         new("trustedrouter", "TrustedRouter", "https://api.trustedrouter.com/v1", [],
-            "https://trustedrouter.com/console/api-keys?utm_source=huiyi",
-            Hint: "填好 key 后点「获取模型列表」", Headers: "X-Title: HuiYi"),
+            "https://trustedrouter.com/console/api-keys",
+            Hint: "填好 key 后点「获取模型列表」"),
         new("ollama", "本地 Ollama", "http://localhost:11434/v1", [], "https://ollama.com/download",
             KeyOptional: true, DefaultApiPath: "/v1",
             Hint: "支持本机或局域网 Ollama。填写 http://localhost:11434 或自己的服务 URL，自动补全 /v1；点「获取模型列表」选择已下载的模型。"),

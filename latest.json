@@ -1,0 +1,26 @@
+{
+  "tag_name": "v0.8.16",
+  "html_url": "https://github.com/LingyiChen-AI/huiyi/releases/tag/v0.8.16",
+  "draft": false,
+  "prerelease": false,
+  "body": "## 新增「会议结束后自动生成纪要」开关 ✨\n\n- ✨ **三端新增「会议结束后自动生成纪要」开关（回应 #90）。**\n  - 默认保持开启；关闭后，会议结束或重新校对发言人时不会自动将逐字稿发给 AI，注重隐私时可仅在需要时手动点击「生成纪要」。\n\n## 下载\n\n- **HuiYi-Setup.exe**：Windows 安装包，可以选安装位置，之后会自动更新\n- **HuiYi.App-win-Portable.zip**：Windows 免安装版，解压即用，也会自动更新\n- **HuiYi-mac-arm64.dmg**：Mac 版（Apple 芯片，macOS 14.2+），之后会自动更新\n- **HuiYi-mac-x64.dmg**：Mac 版（Intel 芯片，macOS 14.2+），之后会自动更新\n- **HuiYi-Android-arm64.apk**：安卓手机安装包（Android 8.0+，主流 arm64 机型）\n- **HuiYi-Android-x64.apk**：安卓 x86_64 模拟器 / 设备安装包\n\n---\n\n## 完整改动\n\n<details>\n<summary>查看全部提交</summary>\n\n* chore: 发布 0.8.16 ([edbc83e](https://github.com/LingyiChen-AI/huiyi/commit/edbc83e1866adb1d8d13f14f0c45b62fbeee4ac9))\n* feat: 三端新增会议结束后自动生成纪要开关 ([09de66c](https://github.com/LingyiChen-AI/huiyi/commit/09de66c8ccecea639a3b431e49cb2d870af44790))\n\n</details>\n\n完整对比：https://github.com/LingyiChen-AI/huiyi/compare/v0.8.15...v0.8.16\r\n",
+  "mirrors": [
+    "https://hk.gh-proxy.org/",
+    "https://gh-proxy.com/",
+    "https://ghfast.top/"
+  ],
+  "assets": [
+    {
+      "name": "HuiYi-Android-arm64.apk",
+      "browser_download_url": "https://github.com/LingyiChen-AI/huiyi/releases/download/v0.8.16/HuiYi-Android-arm64.apk",
+      "size": 27760930,
+      "sha256": "2fa9ac7b654a22b5928088e0f9d59e5656df28e57cd422aa75ed50946aa4a301"
+    },
+    {
+      "name": "HuiYi-Android-x64.apk",
+      "browser_download_url": "https://github.com/LingyiChen-AI/huiyi/releases/download/v0.8.16/HuiYi-Android-x64.apk",
+      "size": 29317143,
+      "sha256": "bbdd15df53d9cbc0d0b6512486010f808ee0eec02be60d7e860cf224a64737c0"
+    }
+  ]
+}

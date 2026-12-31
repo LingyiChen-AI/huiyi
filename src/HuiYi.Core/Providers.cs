@@ -145,6 +145,10 @@ public sealed record ProviderPreset(
         new("martllm", "MartLLM", "https://api.martllm.com/v1", [],
             "https://martllm.com/dashboard/keys",
             Hint: "填好 key 后点「获取模型列表」"),
+        // /models here needs the key (401 without one) and also lists image, video, speech and embedding models.
+        new("aiapi-network", "AI API (aiapi.network)", "https://api.aiapi.network/v1", [],
+            "https://aiapi.network/keys",
+            Hint: "填好 key 后点「获取模型列表」"),
         new("ollama", "本地 Ollama", "http://localhost:11434/v1", [], "https://ollama.com/download",
             ReasoningEffortNone, KeyOptional: true, DefaultApiPath: "/v1",
             Hint: "支持本机或局域网 Ollama。填写 http://localhost:11434 或自己的服务 URL，自动补全 /v1；建议将模型 num_ctx 设为至少 16384 以生成长会议纪要。",

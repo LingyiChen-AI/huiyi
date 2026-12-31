@@ -5848,4 +5848,10 @@ D:\Apps\HuiYi 등 다른 위치를 선택하세요.</value>
   <data name="qwen3-asr-flash（默认 · 极速多语）" xml:space="preserve">
     <value>qwen3-asr-flash (기본 · 고속 다국어)</value>
   </data>
+  <data name="会议结束后自动生成纪要" xml:space="preserve">
+    <value>회의 종료 후 자동으로 회의록 생성</value>
+  </data>
+  <data name="关掉后，会议结束或重新校对发言人时不会自动将逐字稿发给 AI；需要时可手动点「生成纪要」。" xml:space="preserve">
+    <value>끄면 회의가 끝나거나 화자를 다시 확인한 뒤에도 전체 기록이 자동으로 AI에 전송되지 않습니다. 필요할 때 수동으로 「회의록 생성」을 눌러 주세요.</value>
+  </data>
 </root>

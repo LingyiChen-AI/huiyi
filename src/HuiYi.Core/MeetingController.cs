@@ -368,8 +368,15 @@ public sealed class MeetingController
                 if (saved)
                 {
                     savedSessionId = id;
-                    notes.Finish();
-                    namer?.Guess(id, force: true);
+                    if (settings.AutoNotes)
+                    {
+                        notes.Finish();
+                        namer?.Guess(id, force: true);
+                    }
+                    else
+                    {
+                        notes.Abort(id);
+                    }
                 }
                 else notes.Abort(id);
                 Log.Debug($"meeting: ended {id}");
@@ -607,8 +614,11 @@ public sealed class MeetingController
             });
             if (!applied) return;
             if (settings.TranslationOn) foreach (var lineId in added) TranslateLine(id, lineId);
-            namer?.Guess(id, force: true);
-            notes.Generate(id);
+            if (settings.AutoNotes)
+            {
+                namer?.Guess(id, force: true);
+                notes.Generate(id);
+            }
             Redone?.Invoke(id, plan.Relabelled, plan.Split);
         }
         catch (Exception e)

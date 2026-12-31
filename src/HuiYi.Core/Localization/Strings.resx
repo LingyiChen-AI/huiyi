@@ -5848,4 +5848,10 @@
   <data name="qwen3-asr-flash（默认 · 极速多语）" xml:space="preserve">
     <value>qwen3-asr-flash（默认 · 极速多语）</value>
   </data>
+  <data name="会议结束后自动生成纪要" xml:space="preserve">
+    <value>会议结束后自动生成纪要</value>
+  </data>
+  <data name="关掉后，会议结束或重新校对发言人时不会自动将逐字稿发给 AI；需要时可手动点「生成纪要」。" xml:space="preserve">
+    <value>关掉后，会议结束或重新校对发言人时不会自动将逐字稿发给 AI；需要时可手动点「生成纪要」。</value>
+  </data>
 </root>

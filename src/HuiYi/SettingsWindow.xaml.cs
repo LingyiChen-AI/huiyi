@@ -66,6 +66,7 @@ public partial class SettingsWindow : Window
         FillAsrLanguages();
         FillAsrThreads();
         LiveNotesOn.IsChecked = s.LiveNotes;
+        AutoNotesOn.IsChecked = s.AutoNotes;
         CleanupWithNotesOn.IsChecked = s.CleanupWithNotes;
         GlossaryOn.IsChecked = s.GlossaryOn;
         GlossaryAiOn.IsChecked = s.GlossaryAiCheck;
@@ -296,6 +297,7 @@ public partial class SettingsWindow : Window
         s.RedoSpeakers = RedoOn.IsChecked == true;
         if (Enum.TryParse<SpeakerDisplayMode>(TagOf(SpeakerDisplayBox), out var spMode)) s.SpeakerDisplay = spMode;
         s.LiveNotes = LiveNotesOn.IsChecked == true;
+        s.AutoNotes = AutoNotesOn.IsChecked == true;
         s.CleanupWithNotes = CleanupWithNotesOn.IsChecked == true;
         s.GlossaryOn = GlossaryOn.IsChecked == true;
         s.GlossaryAiCheck = GlossaryAiOn.IsChecked == true;

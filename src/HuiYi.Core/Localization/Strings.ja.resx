@@ -5848,4 +5848,10 @@ D:\Apps\HuiYi など、別の場所を選んでください。</value>
   <data name="qwen3-asr-flash（默认 · 极速多语）" xml:space="preserve">
     <value>qwen3-asr-flash（既定・高速多言語）</value>
   </data>
+  <data name="会议结束后自动生成纪要" xml:space="preserve">
+    <value>会議終了後に議事録を自動生成する</value>
+  </data>
+  <data name="关掉后，会议结束或重新校对发言人时不会自动将逐字稿发给 AI；需要时可手动点「生成纪要」。" xml:space="preserve">
+    <value>オフにすると、会議終了や話者の再判定後に文字起こしが自動で AI に送信されなくなります。必要なときに手動で「議事録を生成」をクリックしてください。</value>
+  </data>
 </root>

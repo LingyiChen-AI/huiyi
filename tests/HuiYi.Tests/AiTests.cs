@@ -152,6 +152,7 @@ public sealed class AiTests : IDisposable
     [InlineData("siliconflow", "enable_thinking")]
     [InlineData("trustedrouter", null)]
     [InlineData("martllm", null)]
+    [InlineData("aiapi-network", null)]
     [InlineData("ollama", "reasoning_effort")]
     [InlineData("custom", null)]
     public async Task SendsOnlyThePlatformsOwnThinkingSwitch(string preset, string? param)
